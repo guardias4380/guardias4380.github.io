@@ -1,7 +1,7 @@
 // 43.80 SVA-E · service worker
 // La página principal se pide primero a la red (así las actualizaciones llegan solas al abrir con cobertura)
 // y, si no hay red, se sirve la copia guardada. Si cambias iconos o manifest, sube el número de VERSION.
-const VERSION = 'sva4380-v14';
+const VERSION = 'sva4380-v15';
 const BASE = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'vendor/supabase.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js'];
 const CDN = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -31,4 +31,24 @@ self.addEventListener('fetch', e => {
       return r;
     })));
   }
+});
+
+// Notificaciones push (avisos e incidencias para el relevo)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || '43.80 SVA-E', {
+    body: d.body || 'Tienes avisos nuevos para tu guardia.',
+    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
+    tag: 'sva4380-relevo', renotify: true, data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    const w = ws.find(c => c.url.startsWith(self.registration.scope) && !c.url.includes('/perfusion/'));
+    if (w) return w.focus().then(c => c.navigate ? c.navigate(url) : c);
+    return clients.openWindow(url);
+  }));
 });

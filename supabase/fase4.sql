@@ -1,0 +1,12 @@
+-- =====================================================================
+-- 43.80 SVA-E · Fase 4: notificaciones push al relevo (YA APLICADA en Supabase el 30/11/2026).
+-- Se guarda aquí como registro. Si hubiera que recrear el proyecto: ejecutar este archivo
+-- y desplegar supabase/functions/notificar-relevo (verify_jwt = false).
+--
+-- Funcionamiento: al crear un aviso o una incidencia, se programa una notificación para el
+-- inicio (hora de Canarias) de la siguiente guardia de ENF y de TES. Una tarea pg_cron
+-- llama cada minuto a la función, que la envía por Web Push al titular de esa guardia
+-- (o a los administradores si no tiene usuario). Las claves VAPID y el secreto de la tarea
+-- se generan solos y se guardan cifrados en Vault.
+-- =====================================================================
+-- El SQL aplicado está en Supabase → Database → Migrations: fase4_notificaciones, fase4_cron_notificaciones, fase4_pg_net_schema.

@@ -230,7 +230,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_Tjj1j2pBRvK_lUKBYhnraA_PHKA6Tbm',
   MULTIEMERGENCIAS_URL: 'https://multiemergencias.ai.studio/',
   GRAFCAN_URL: 'https://visor.grafcan.es/',
-  VERSION: '0.4.1'
+  VERSION: '0.5.0'
 };
 </script>
 
@@ -994,6 +994,7 @@ function vMas() {
     '<a href="' + esc(CONFIG.GRAFCAN_URL) + '" target="_blank" rel="noopener"><div><b>Visor GRAFCAN</b><div class="sub">Mapas de Canarias: callejero, ortofoto y búsqueda de direcciones. Se abre en el navegador.</div></div><span class="arr">↗</span></a>' +
     '<button class="mi" data-act="ics"><div><b>Añadir mis guardias al calendario</b><div class="sub">Descarga un archivo para Google Calendar o el calendario del iPhone</div></div><span class="arr">↓</span></button>' +
     '</div>';
+  h += tarjetaNotif();
   if (u.rol === 'admin') {
     h += '<div class="stack"><h3>Administración</h3><div class="card menu">' +
       '<button class="mi" data-act="importSheet"><div><b>Importar cuadrante</b><div class="sub">Pega las celdas desde Excel o sube el .xlsx</div></div><span class="arr">›</span></button>' +
@@ -1498,6 +1499,9 @@ document.addEventListener('click', async ev => {
     case 'irTablon': return go('tablon');
     case 'sub': S.sub = b.dataset.v || null; render(); return window.scrollTo(0, 0);
     case 'perf': return abrirPerf();
+    case 'notifOn': try { b.disabled = true; await Notif.activar(); toast('Notificaciones activadas'); } catch (e) { toast(e.message || 'No se pudieron activar'); } return refrescarNotif();
+    case 'notifOff': await Notif.desactivar(); toast('Notificaciones desactivadas en este móvil'); return refrescarNotif();
+    case 'notifTest': try { await Store.rpc('probar_notificacion', {}); toast('Enviada: te llegará en menos de un minuto'); } catch (e) { toast(e.message); } return;
     case 'perfCerrar': return cerrarPerf(false);
     case 'procGestion': S.procGestion = !S.procGestion; return render();
     case 'procCat': { S.procCat = b.dataset.v || ''; render(); const c = document.querySelector('.catchip.on'); if (c) c.parentNode.scrollLeft = c.offsetLeft - 16; return; }
@@ -1679,12 +1683,62 @@ async function leerXlsx(file) {
   return rows.map(r => r.map(c => c instanceof Date ? String(c.getDate()).padStart(2, '0') + '/' + String(c.getMonth() + 1).padStart(2, '0') + '/' + c.getFullYear() : c));
 }
 
+/* ================= NOTIFICACIONES PUSH ================= */
+// Avisos e incidencias llegan al móvil de quien hace la siguiente guardia, al empezar su turno (los envía el servidor).
+const Notif = {
+  esIOS: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+  instalada: () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches,
+  soportado: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+  async estado() {
+    if (DEMO) return 'demo';
+    if (this.esIOS && !this.instalada()) return 'ios-instalar';
+    if (!this.soportado()) return 'no-soportado';
+    if (Notification.permission === 'denied') return 'denegado';
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && await reg.pushManager.getSubscription();
+    return sub ? 'activas' : 'inactivas';
+  },
+  b64(s) { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...b].map(c => c.charCodeAt(0))); },
+  async activar() {
+    if (await Notification.requestPermission() !== 'granted') throw new Error('No has dado permiso. Actívalo en los ajustes del móvil para esta app.');
+    const clave = await Store.rpc('notif_clave_publica', {});
+    if (!clave) throw new Error('El servidor aún no está listo. Prueba en un minuto.');
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.b64(clave) });
+    const j = sub.toJSON();
+    await Store.rpc('guardar_suscripcion', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent });
+  },
+  async desactivar() {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && await reg.pushManager.getSubscription();
+    if (sub) { try { await Store.rpc('borrar_suscripcion', { p_endpoint: sub.endpoint }); } catch (e) {} await sub.unsubscribe(); }
+  }
+};
+async function refrescarNotif() { S.notif = await Notif.estado().catch(() => 'no-soportado'); if (S.tab === 'mas' && !S.sub) render(); }
+function tarjetaNotif() {
+  const e = S.notif;
+  if (!e || e === 'demo') return '';
+  const txt = {
+    activas: '<b style="color:var(--free)">Activadas en este móvil.</b> Te llegarán los avisos y las incidencias nuevas al empezar tu siguiente guardia.',
+    inactivas: 'Recibe en el móvil, al empezar tu guardia, los avisos de material y las incidencias que dejó el turno anterior.',
+    'ios-instalar': 'En iPhone o iPad solo funcionan con la app <b>instalada</b>: ábrela en Safari → Compartir → «Añadir a pantalla de inicio», y actívalas desde ahí.',
+    denegado: 'Has bloqueado las notificaciones. Actívalas en los ajustes del móvil (Notificaciones → esta app) y vuelve aquí.',
+    'no-soportado': 'Este navegador no admite notificaciones. Prueba con Chrome (Android) o con la app instalada (iPhone).'
+  }[e] || '';
+  let b = '';
+  if (e === 'inactivas') b = '<button class="btn primary block" data-act="notifOn">Activar notificaciones</button>';
+  if (e === 'activas') b = '<div class="row"><button class="btn" style="flex:1" data-act="notifTest">Enviar una de prueba</button><button class="btn ghost" data-act="notifOff">Desactivar</button></div>';
+  return '<div class="card stack"><div class="eyebrow">Notificaciones</div><p style="margin:0;font-size:15px">' + txt + '</p>' + b + '</div>';
+}
 async function arrancar() {
   try {
     await Store.init();
     if (S.authMode === 'nueva') return;
     if (!DEMO && !Store.session) { $('#tabs').hidden = true; $('#main').innerHTML = vAuth(); return; }
-    if (await refrescar()) { render(); Cola.enviar(); }
+    const ir = new URLSearchParams(location.search).get('ir');
+    if (ir) { S.tab = 'avisos'; S.avisosSeg = ir === 'incid' ? 'incid' : 'avisos'; history.replaceState(null, '', location.pathname); }
+    if (await refrescar()) { render(); Cola.enviar(); refrescarNotif(); }
   } catch (e) {
     $('#main').innerHTML = '<div class="auth"><h1>No se pudo cargar</h1><p class="err">' + esc(e.message || e) + '</p><button class="btn primary block" data-act="recargar">Reintentar</button></div>';
   }
