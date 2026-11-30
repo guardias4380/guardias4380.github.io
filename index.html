@@ -110,6 +110,7 @@ h1{font-size:26px} h2{font-size:20px} h3{font-size:17px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .offer{display:flex;flex-direction:column;gap:10px}
 .offer .head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.seg .nuevo{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:999px;font-size:12px;font-weight:700;padding:1px 7px;margin-left:4px;vertical-align:1px}
 .badge{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:6px;background:var(--sunk);color:var(--muted);white-space:nowrap}
 .badge.ces{background:var(--warn-soft);color:var(--warn)} .badge.cam{background:var(--cN);color:var(--cN-ink)} .badge.me{background:var(--accent-soft);color:var(--accent)}
 .note{background:var(--sunk);border-radius:8px;padding:8px 10px;font-size:15px}
@@ -229,7 +230,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_Tjj1j2pBRvK_lUKBYhnraA_PHKA6Tbm',
   MULTIEMERGENCIAS_URL: 'https://multiemergencias.ai.studio/',
   GRAFCAN_URL: 'https://visor.grafcan.es/',
-  VERSION: '0.4.0'
+  VERSION: '0.4.1'
 };
 </script>
 
@@ -461,8 +462,9 @@ function seedDemo() {
   hist(D, 'Ana López', 'Importa el cuadrante de enfermería del 01/11 al 30/11');
   // Ejemplos para que el tablón no aparezca vacío en la demo
   const g = (f, fr) => D.guardias.find(x => x.fecha === f && x.franja === fr).id;
-  core.publicar(D, D.usuarios[1], g('2026-11-14', '24h'), 'cesion', 'Tengo un compromiso familiar ese sábado.');
-  core.publicar(D, D.usuarios[5], g('2026-11-26', '24h'), 'cambio', 'Prefiero un día de la semana del 16 al 20.');
+  // (si esas fechas ya han pasado, la demo arranca sin estos ejemplos)
+  try { core.publicar(D, D.usuarios[1], g('2026-11-14', '24h'), 'cesion', 'Tengo un compromiso familiar ese sábado.'); } catch (e) {}
+  try { core.publicar(D, D.usuarios[5], g('2026-11-26', '24h'), 'cambio', 'Prefiero un día de la semana del 16 al 20.'); } catch (e) {}
   asegurar(D);
   core.crearAviso(D, D.usuarios[2], { client_id: 'demo-1', tipo: 'averia', prioridad: 'urgente', texto: 'El aspirador de secreciones no carga la batería. Usar el portátil de reserva del armario 2.' });
   core.crearAviso(D, D.usuarios[4], { client_id: 'demo-2', tipo: 'material', prioridad: 'normal', texto: 'Quedan 2 mascarillas laríngeas del n.º 4. Pedir reposición.' });
@@ -807,10 +809,13 @@ function mesInicial() {
   if (S.D.guardias.some(g => g.fecha.startsWith(hoy))) return hoy;
   return ms.find(m => m > hoy && S.D.guardias.some(g => g.fecha.startsWith(m))) || hoy;
 }
-function novedades() {
-  const u = me(), visto = LS.get('sva4380-visto-avisos') || '1970';
-  return (S.D.avisos || []).filter(a => a.creado > visto && a.autor !== u.nombre).length + (S.D.incidencias || []).filter(a => a.creado > visto && a.autor !== u.nombre).length;
+// Novedades = avisos o incidencias de OTROS compañeros que aún no has visto (cada pestaña lleva su propia marca).
+function nuevos(tipo) {
+  const u = me(), lista = tipo === 'incid' ? (S.D.incidencias || []) : (S.D.avisos || []);
+  const visto = LS.get(tipo === 'incid' ? 'sva4380-visto-incid' : 'sva4380-visto-avisos') || LS.get('sva4380-visto-avisos') || '1970';
+  return lista.filter(a => a.creado > visto && a.autor !== u.nombre).length;
 }
+function novedades() { return nuevos('avisos') + nuevos('incid'); }
 
 /* ================= VISTAS ================= */
 function vInicio() {
@@ -936,7 +941,8 @@ function vAvisos() {
   const abiertos = av.filter(a => a.estado === 'abierto').sort((a, b) => (a.prioridad === 'urgente' ? 0 : 1) - (b.prioridad === 'urgente' ? 0 : 1) || (a.creado < b.creado ? 1 : -1));
   const resueltos = av.filter(a => a.estado === 'resuelto');
   const colaAv = S.cola.filter(x => x.kind === 'aviso'), colaInc = S.cola.filter(x => x.kind === 'incidencia');
-  let h = '<div class="seg" role="group"><button data-act="avSeg" data-v="avisos" aria-pressed="' + (S.avisosSeg === 'avisos') + '">Material y averías' + (abiertos.length ? ' (' + abiertos.length + ')' : '') + '</button><button data-act="avSeg" data-v="incid" aria-pressed="' + (S.avisosSeg === 'incid') + '">Incidencias de turno</button></div>';
+  const nInc = nuevos('incid');
+  let h = '<div class="seg" role="group"><button data-act="avSeg" data-v="avisos" aria-pressed="' + (S.avisosSeg === 'avisos') + '">Material y averías' + (abiertos.length ? ' (' + abiertos.length + ')' : '') + (S.avisosSeg !== 'avisos' && nuevos('avisos') ? ' <span class="nuevo">' + nuevos('avisos') + '</span>' : '') + '</button><button data-act="avSeg" data-v="incid" aria-pressed="' + (S.avisosSeg === 'incid') + '">Incidencias de turno' + (nInc ? ' <span class="nuevo">' + nInc + (nInc === 1 ? ' nueva' : ' nuevas') + '</span>' : '') + '</button></div>';
   if (S.avisosSeg === 'avisos') {
     h += '<button class="btn primary block" data-act="nuevoAviso">+ Nuevo aviso</button>';
     colaAv.forEach(x => { h += '<div class="card aviso' + (x.datos.prioridad === 'urgente' ? ' urgente' : '') + '"><div class="row"><span class="badge pend">Pendiente de enviar</span><span class="badge">' + TIPO_AV[x.datos.tipo] + '</span></div><div>' + esc(x.datos.texto) + '</div></div>'; });
@@ -1385,10 +1391,11 @@ function vPendiente() {
 function render() {
   const st = $('#status');
   st.innerHTML = S.offline ? '<span class="pill off">Sin conexión</span>' : DEMO ? '<span class="pill">Demo</span>' : '';
-  if (S.tab === 'avisos') LS.set('sva4380-visto-avisos', new Date().toISOString());
   $('#main').innerHTML = S.tab === 'cuadrante' ? vCuadrante() : S.tab === 'tablon' ? vTablon() : S.tab === 'avisos' ? vAvisos() : S.tab === 'mas' ? vMas() : vInicio();
+  // Se marca como visto solo lo que se ha mostrado: la pestaña abierta dentro de Avisos
+  if (S.tab === 'avisos') LS.set(S.avisosSeg === 'incid' ? 'sva4380-visto-incid' : 'sva4380-visto-avisos', new Date().toISOString());
   const nav = $('#tabs'); nav.hidden = false;
-  const pend = misPropuestasRecibidas().length, nov = S.tab === 'avisos' ? 0 : novedades();
+  const pend = misPropuestasRecibidas().length, nov = novedades();
   nav.querySelectorAll('button').forEach(b => {
     b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false');
     b.querySelector('.dot')?.remove();
