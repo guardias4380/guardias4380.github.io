@@ -230,7 +230,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_Tjj1j2pBRvK_lUKBYhnraA_PHKA6Tbm',
   MULTIEMERGENCIAS_URL: 'https://multiemergencias.ai.studio/',
   GRAFCAN_URL: 'https://visor.grafcan.es/',
-  VERSION: '0.5.0'
+  VERSION: '0.5.1'
 };
 </script>
 
@@ -1720,8 +1720,8 @@ function tarjetaNotif() {
   const e = S.notif;
   if (!e || e === 'demo') return '';
   const txt = {
-    activas: '<b style="color:var(--free)">Activadas en este móvil.</b> Te llegarán los avisos y las incidencias nuevas al empezar tu siguiente guardia.',
-    inactivas: 'Recibe en el móvil, al empezar tu guardia, los avisos de material y las incidencias que dejó el turno anterior.',
+    activas: '<b style="color:var(--free)">Activadas en este móvil.</b> Te llegarán las guardias que se publiquen en el tablón de tu categoría y, al empezar tu guardia, los avisos e incidencias del turno anterior.',
+    inactivas: 'Recibe en el móvil las guardias que se cedan o cambien en el tablón (de tu categoría) y, al empezar tu guardia, los avisos de material y las incidencias del turno anterior.',
     'ios-instalar': 'En iPhone o iPad solo funcionan con la app <b>instalada</b>: ábrela en Safari → Compartir → «Añadir a pantalla de inicio», y actívalas desde ahí.',
     denegado: 'Has bloqueado las notificaciones. Actívalas en los ajustes del móvil (Notificaciones → esta app) y vuelve aquí.',
     'no-soportado': 'Este navegador no admite notificaciones. Prueba con Chrome (Android) o con la app instalada (iPhone).'
@@ -1737,7 +1737,8 @@ async function arrancar() {
     if (S.authMode === 'nueva') return;
     if (!DEMO && !Store.session) { $('#tabs').hidden = true; $('#main').innerHTML = vAuth(); return; }
     const ir = new URLSearchParams(location.search).get('ir');
-    if (ir) { S.tab = 'avisos'; S.avisosSeg = ir === 'incid' ? 'incid' : 'avisos'; history.replaceState(null, '', location.pathname); }
+    if (ir === 'tablon') { S.tab = 'tablon'; history.replaceState(null, '', location.pathname); }
+    else if (ir) { S.tab = 'avisos'; S.avisosSeg = ir === 'incid' ? 'incid' : 'avisos'; history.replaceState(null, '', location.pathname); }
     if (await refrescar()) { render(); Cola.enviar(); refrescarNotif(); }
   } catch (e) {
     $('#main').innerHTML = '<div class="auth"><h1>No se pudo cargar</h1><p class="err">' + esc(e.message || e) + '</p><button class="btn primary block" data-act="recargar">Reintentar</button></div>';

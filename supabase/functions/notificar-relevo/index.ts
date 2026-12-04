@@ -1,4 +1,4 @@
-// 43.80 SVA-E · Envía las notificaciones push programadas (avisos e incidencias) al relevo.
+// 43.80 SVA-E · Envía las notificaciones push programadas (avisos, incidencias y tablón).
 // La llama cada minuto una tarea programada (pg_cron) con un secreto guardado en Vault.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -35,13 +35,18 @@ Deno.serve(async (req: Request) => {
     if (!env.subs.length) { sinMovil++; continue; }
     const n = items.length;
     const soloInc = items.every(i => i.seccion === "incid");
+    const soloTablon = items.every(i => i.seccion === "tablon");
+    const hayTablon = items.some(i => i.seccion === "tablon");
     const prueba = items.every(i => i.texto.startsWith("Notificación de prueba"));
     const titulo = prueba ? "43.80 SVA-E"
+      : soloTablon ? (n > 1 ? n + " guardias nuevas en el tablón" : "Nueva guardia en el tablón")
+      : hayTablon ? "Novedades en la 43.80"
       : items.some(i => i.texto.startsWith("🔴")) ? "🔴 Aviso urgente para tu guardia"
       : soloInc ? (n > 1 ? n + " incidencias del turno anterior" : "Incidencia del turno anterior")
       : (n > 1 ? n + " avisos para tu guardia" : "Aviso para tu guardia");
     const cuerpo = n > 1 ? items.slice(0, 4).map(i => "• " + i.texto).join("\n") + (n > 4 ? "\n…" : "") : items[0].texto;
-    const payload = JSON.stringify({ title: titulo, body: cuerpo, url: APP + "?ir=" + (soloInc ? "incid" : "avisos") });
+    const ir = soloTablon ? "tablon" : soloInc ? "incid" : "avisos";
+    const payload = JSON.stringify({ title: titulo, body: cuerpo, url: APP + "?ir=" + ir });
     for (const s of env.subs) {
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 6 * 3600, urgency: "high" });

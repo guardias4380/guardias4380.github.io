@@ -10,3 +10,6 @@
 -- se generan solos y se guardan cifrados en Vault.
 -- =====================================================================
 -- El SQL aplicado está en Supabase → Database → Migrations: fase4_notificaciones, fase4_cron_notificaciones, fase4_pg_net_schema.
+-- Fase 5 (04/12/2026, aplicada como migración fase5_notif_tablon): al publicar una cesión o un cambio en el tablón
+-- se avisa al momento a todos los usuarios aprobados de la misma categoría (ENF o TES), menos a quien la publica.
+-- Si la oferta ya no está abierta cuando se procesa, no se envía.
