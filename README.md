@@ -83,7 +83,8 @@ Se consulta el último cuadrante y tablón descargados. Ofertar, aceptar e impor
 ## Guía Rápida de Perfusión (carpeta `perfusion/`)
 Copia compilada de github.com/jaacos/guia-perfusion que se abre dentro de la app (Más → Guía Rápida de Perfusión) y funciona sin conexión con su propio service worker.
 - Para actualizarla tras cambiar la guía: `bash scripts/actualizar-perfusion.sh`, revisar y hacer commit + push. `perfusion/ORIGEN.txt` indica de qué versión es la copia.
-- El script ajusta dos cosas al copiarla: registra su service worker en su carpeta y hace que solo borre sus propias cachés (comparte dominio con la app).
+- El script hace además que la guía se guarde entera en la primera apertura (`scripts/instalacion-perfusion.js`).
+- El script ajusta otras dos cosas al copiarla: registra su service worker en su carpeta y hace que solo borre sus propias cachés (comparte dominio con la app).
 
 
 ## Curso y simulador de ventilación (carpeta `ventilacion/`)

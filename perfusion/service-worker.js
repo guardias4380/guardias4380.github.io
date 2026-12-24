@@ -9,7 +9,7 @@
 //  Nunca se cachea una respuesta que no sea res.ok: un 404 con cuerpo HTML
 //  guardado como farmacos.json rompe la app en offline de forma permanente.
 // ═════════════════════════════════════════════════════════════════════════════
-const CACHE_NAME = 'guia-perfusion-v13';
+const CACHE_NAME = 'guia-perfusion-v13-app2';
 const TIMEOUT_MS = 2500;
 
 const PRECACHE = [
@@ -25,17 +25,25 @@ const PRECACHE = [
 // puede estar servida bajo un subdirectorio, p. ej. GitHub Pages).
 const FRESCOS = ['index.html', 'farmacos.json', 'manifest.json'];
 
+// AJUSTE-4380: guardar la guía ENTERA en la primera apertura. El código y los estilos
+// (assets/) cambian de nombre en cada versión, así que se leen del propio index.html.
+// Si falta algo imprescindible, la instalación falla, se conserva la copia anterior
+// y se reintenta en la siguiente apertura con cobertura.
 self.addEventListener('install', event => {
-  self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      // addAll falla entero si un recurso falta; se añaden de uno en uno
-      // para que un icono ausente no impida la instalación.
-      Promise.all(PRECACHE.map(u =>
-        cache.add(u).catch(e => console.warn('SW precache omitido:', u, e))
-      ))
-    )
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const res = await fetch('./index.html', { cache: 'reload' });
+    if (!res.ok) throw new Error('index.html no disponible');
+    const html = await res.clone().text();
+    const assets = [...html.matchAll(/(?:src|href)="(\.?\/?assets\/[^"]+)"/g)].map(m => m[1]);
+    if (!assets.length) throw new Error('index.html sin assets');
+    await cache.addAll([...assets, './farmacos.json'].map(u => new Request(u, { cache: 'reload' })));
+    await cache.put('./index.html', res.clone());
+    await cache.put('./', res);
+    await Promise.all(PRECACHE.filter(u => !['./', './index.html', './farmacos.json'].includes(u)).map(u =>
+      cache.add(u).catch(e => console.warn('SW precache omitido:', u, e))));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
