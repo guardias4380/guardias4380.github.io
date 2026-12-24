@@ -230,7 +230,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_Tjj1j2pBRvK_lUKBYhnraA_PHKA6Tbm',
   MULTIEMERGENCIAS_URL: 'https://multiemergencias.ai.studio/',
   GRAFCAN_URL: 'https://visor.grafcan.es/',
-  VERSION: '0.6.2'
+  VERSION: '0.6.3'
 };
 </script>
 
@@ -1008,7 +1008,7 @@ function vMas() {
     h += '<label class="f" style="padding:6px 0">Probar la demo como…<select id="demoUser">' + S.D.usuarios.map(x => '<option' + (x.nombre === u.nombre ? ' selected' : '') + '>' + esc(x.nombre) + '</option>').join('') + '</select></label>' +
       '<button class="mi" data-act="resetDemo"><div><b>Reiniciar datos de la demo</b><div class="sub">Vuelve al cuadrante de noviembre original</div></div></button>';
   } else {
-    h += '<div style="padding:10px 0"><b>' + esc(u.nombre) + '</b><div class="sub muted">' + (u.categoria === 'ENF' ? 'Enfermería' : 'TES') + (u.externo ? ' · externo' : '') + (u.rol === 'admin' ? ' · administrador' : '') + '</div></div>' +
+    h += '<div style="padding:10px 0"><b>' + esc(u.nombre) + '</b><div class="sub muted">' + (u.categoria === 'ENF' ? 'Enfermería' : 'TES') + (u.externo ? ' · externo' : '') + (u.propietario ? ' · administrador principal' : u.rol === 'admin' ? ' · administrador' : '') + '</div></div>' +
       '<button class="mi" data-act="passSheet"><div><b>Cambiar mi contraseña</b></div><span class="arr">›</span></button>' +
       '<button class="mi" data-act="logout"><div><b>Cerrar sesión</b></div></button>';
   }
@@ -1248,14 +1248,21 @@ function sheetImport() {
 
 function sheetUsuarios() {
   const yo = me();
-  let h = '<div class="eyebrow">Administración</div><h2>Usuarios</h2><p class="muted" style="margin:0">El nombre debe coincidir exactamente con el del cuadrante para que cada uno vea sus guardias.</p>';
-  h += S.D.usuarios.map(x => '<div class="card stack" data-uid="' + esc(x.id) + '"><label class="f">Nombre<input type="text" class="u-nombre" value="' + esc(x.nombre) + '"></label>' +
-    '<div class="row"><select class="u-cat" style="flex:1"><option value="ENF"' + (x.categoria === 'ENF' ? ' selected' : '') + '>Enfermería</option><option value="TES"' + (x.categoria === 'TES' ? ' selected' : '') + '>TES</option></select>' +
-    '<select class="u-rol" style="flex:1"><option value="usuario"' + (x.rol === 'usuario' ? ' selected' : '') + '>Usuario</option><option value="admin"' + (x.rol === 'admin' ? ' selected' : '') + '>Administrador</option></select></div>' +
-    '<label class="check"><input type="checkbox" class="u-ext"' + (x.externo ? ' checked' : '') + '> Externo</label>' +
-    '<div class="row"><button class="btn ' + (x.aprobado ? 'ghost' : 'primary') + '" style="flex:1" data-act="guardarUsr" data-ap="1">' + (x.aprobado ? 'Guardar' : 'Aprobar acceso') + '</button>' +
-    (x.aprobado ? '<button class="btn ghost" style="flex:1" data-act="guardarUsr" data-ap="0">Quitar acceso</button>' : '') + '</div>' +
-    (x.id !== yo.id ? '<button class="btn ghost" data-act="tempPass">Generar contraseña temporal</button>' : '') + '</div>').join('');
+  let h = '<div class="eyebrow">Administración</div><h2>Usuarios</h2><p class="muted" style="margin:0">El nombre debe coincidir exactamente con el del cuadrante para que cada uno vea sus guardias.' +
+    (yo.propietario ? ' Solo tú puedes nombrar o quitar administradores.' : '') + '</p>';
+  h += S.D.usuarios.map(x => {
+    // El servidor aplica estas mismas reglas; aquí solo se ocultan los botones que no van a funcionar
+    if (x.id !== yo.id && !yo.propietario && (x.propietario || x.rol === 'admin'))
+      return '<div class="card stack"><b>' + esc(x.nombre) + '</b><span class="muted">' + (x.propietario ? 'Administrador principal · cuenta protegida' : 'Administrador · solo lo gestiona el administrador principal') + '</span></div>';
+    const rolFijo = x.propietario || !yo.propietario;
+    return '<div class="card stack" data-uid="' + esc(x.id) + '"><label class="f">Nombre<input type="text" class="u-nombre" value="' + esc(x.nombre) + '"></label>' +
+      '<div class="row"><select class="u-cat" style="flex:1"><option value="ENF"' + (x.categoria === 'ENF' ? ' selected' : '') + '>Enfermería</option><option value="TES"' + (x.categoria === 'TES' ? ' selected' : '') + '>TES</option></select>' +
+      '<select class="u-rol" style="flex:1"' + (rolFijo ? ' disabled' : '') + '><option value="usuario"' + (x.rol === 'usuario' ? ' selected' : '') + '>Usuario</option><option value="admin"' + (x.rol === 'admin' ? ' selected' : '') + '>' + (x.propietario ? 'Admin. principal' : 'Administrador') + '</option></select></div>' +
+      '<label class="check"><input type="checkbox" class="u-ext"' + (x.externo ? ' checked' : '') + '> Externo</label>' +
+      '<div class="row"><button class="btn ' + (x.aprobado ? 'ghost' : 'primary') + '" style="flex:1" data-act="guardarUsr" data-ap="1">' + (x.aprobado ? 'Guardar' : 'Aprobar acceso') + '</button>' +
+      (x.aprobado && x.id !== yo.id ? '<button class="btn ghost" style="flex:1" data-act="guardarUsr" data-ap="0">Quitar acceso</button>' : '') + '</div>' +
+      (x.id !== yo.id ? '<button class="btn ghost" data-act="tempPass">Generar contraseña temporal</button>' : '') + '</div>';
+  }).join('');
   return h + '<button class="btn ghost block" data-act="cerrar">Cerrar</button>';
 }
 

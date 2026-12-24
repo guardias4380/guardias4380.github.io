@@ -1,0 +1,5 @@
+-- 43.80 SVA-E · Fase 6 (24/12/2026, ya aplicada como migración fase6_administrador_principal).
+-- Administrador principal: columna perfiles.propietario (solo puede haber uno) + trigger proteger_admins.
+--  · Nadie más puede cambiarle el rol, el nombre o el acceso, borrarlo ni generarle una contraseña temporal.
+--  · Solo él nombra, quita o gestiona a otros administradores.
+--  · El SQL completo está en Supabase → Database → Migrations.
