@@ -1,4 +1,4 @@
-// 43.80 SVA-E · Envía las notificaciones push programadas (avisos, incidencias y tablón).
+// 43.80 SVA-E · Envía las notificaciones push programadas (avisos, incidencias, tablón y disponibles).
 // La llama cada minuto una tarea programada (pg_cron) con un secreto guardado en Vault.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -38,18 +38,22 @@ Deno.serve(async (req: Request) => {
     const soloTablon = items.every(i => i.seccion === "tablon");
     const hayTablon = items.some(i => i.seccion === "tablon");
     const prueba = items.every(i => i.texto.startsWith("Notificación de prueba"));
+    const disp = items.find(i => i.seccion === "disp"), dispAdm = items.find(i => i.seccion === "dispadm");
     const titulo = prueba ? "43.80 SVA-E"
+      : dispAdm && n === 1 ? "Disponibles de enfermería listos"
+      : disp && n === 1 ? (disp.texto.startsWith("Hoy") ? "Último día para tus disponibles" : "Envía tus disponibles")
+      : disp || dispAdm ? "Novedades en la 43.80"
       : soloTablon ? (n > 1 ? n + " guardias nuevas en el tablón" : "Nueva guardia en el tablón")
       : hayTablon ? "Novedades en la 43.80"
       : items.some(i => i.texto.startsWith("🔴")) ? "🔴 Aviso urgente para tu guardia"
       : soloInc ? (n > 1 ? n + " incidencias del turno anterior" : "Incidencia del turno anterior")
       : (n > 1 ? n + " avisos para tu guardia" : "Aviso para tu guardia");
     const cuerpo = n > 1 ? items.slice(0, 4).map(i => "• " + i.texto).join("\n") + (n > 4 ? "\n…" : "") : items[0].texto;
-    const ir = soloTablon ? "tablon" : soloInc ? "incid" : "avisos";
+    const ir = disp ? "disp" : dispAdm ? "dispadm" : soloTablon ? "tablon" : soloInc ? "incid" : "avisos";
     const payload = JSON.stringify({ title: titulo, body: cuerpo, url: APP + "?ir=" + ir });
     for (const s of env.subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 6 * 3600, urgency: "high" });
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: (disp || dispAdm ? 12 : 6) * 3600, urgency: "high" });
         enviados++;
       } catch (e) {
         const code = (e as { statusCode?: number }).statusCode;

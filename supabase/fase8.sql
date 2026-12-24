@@ -1,0 +1,7 @@
+-- 43.80 SVA-E · Fase 8 (24/12/2026, ya aplicada como migración fase8_disponibles).
+-- Disponibles mensuales de enfermería (tabla disponibles: usuario + mes + {fecha: 24h|D|N|C}).
+--  · guardar_disponibles(): solo ENF, solo el mes siguiente y solo hasta el día 10 (hora canaria).
+--  · Cada persona lee solo los suyos; resumen_disponibles() los da todos a administradores y supervisores.
+--  · programar_disponibles() (pg_cron, cada 10 min): día 5 y día 10 a las 10:00 a quien no los ha enviado; día 11 a las 9:00 a administradores y supervisores.
+--  · El supervisor puede activar sus notificaciones (yo_lector), pero sigue sin poder modificar datos.
+--  · El SQL completo está en Supabase → Database → Migrations.

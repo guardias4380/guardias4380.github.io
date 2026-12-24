@@ -107,6 +107,15 @@ h1{font-size:26px} h2{font-size:20px} h3{font-size:17px}
 .btn.ok{background:var(--free);color:var(--surface)}
 .btn.ghost{background:transparent;border:1px solid var(--line)}
 .btn.block{width:100%}
+.calsem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calsem .ds{text-align:center;font-size:12px;color:var(--muted);text-transform:uppercase}
+.cald{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;min-height:54px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+.cald b{font-family:var(--f-display);font-size:18px} .cald span{font-size:11px;font-weight:700} .cald.we:not(.on) b{color:var(--accent)}
+.cald.gua{box-shadow:0 0 0 2px var(--warn)} .cald.dC,.pin.dC{background:var(--free);color:var(--surface);border-color:var(--free)}
+.cald.c24,.pin.c24{background:var(--c24);color:var(--c24-ink);border-color:var(--c24)} .cald.cD,.pin.cD{background:var(--cD);color:var(--cD-ink);border-color:var(--cD)} .cald.cN,.pin.cN{background:var(--cN);color:var(--cN-ink);border-color:var(--cN)}
+.pines{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pin{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:52px;text-align:left;font-weight:700;opacity:.7} .pin small{display:block;font-weight:500}
+.pin[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 3px var(--accent)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .offer{display:flex;flex-direction:column;gap:10px}
 .offer .head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
@@ -230,7 +239,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_Tjj1j2pBRvK_lUKBYhnraA_PHKA6Tbm',
   MULTIEMERGENCIAS_URL: 'https://multiemergencias.ai.studio/',
   GRAFCAN_URL: 'https://visor.grafcan.es/',
-  VERSION: '0.7.0'
+  VERSION: '0.8.0'
 };
 </script>
 
@@ -476,8 +485,25 @@ function seedDemo() {
 }
 
 /* ---------- Fase 2 (modo demo; en el servidor lo hacen las funciones SQL equivalentes) ---------- */
-function asegurar(D) { ['avisos', 'incidencias', 'procedimientos', 'contactos'].forEach(k => { if (!Array.isArray(D[k])) D[k] = []; }); return D; }
+function asegurar(D) { ['avisos', 'incidencias', 'procedimientos', 'contactos', 'disponibles'].forEach(k => { if (!Array.isArray(D[k])) D[k] = []; }); return D; }
+/* Disponibles de enfermería: cada persona envía los del mes siguiente, del día 1 al 10 */
+const DISP = { '24h': { t: '24 h', h: '9 a 9 h', cls: 'c24', x: '24' }, 'D': { t: 'Diurno', h: '9 a 21 h', cls: 'cD', x: 'D' }, 'N': { t: 'Nocturno', h: '21 a 9 h', cls: 'cN', x: 'N' }, 'C': { t: 'Cualquiera', h: '24 h, diurno o nocturno', cls: 'dC', x: 'C' } };
+const DISP_CIERRE = 10;
+function mesMas(m, n) { const [y, k] = m.split('-').map(Number), i = y * 12 + k - 1 + n; return Math.floor(i / 12) + '-' + String(i % 12 + 1).padStart(2, '0'); }
+function mesLargo(m) { return MESES[+m.slice(5) - 1] + ' ' + m.slice(0, 4); }
+function diasMes(m) { const [y, k] = m.split('-').map(Number); return new Date(Date.UTC(y, k, 0)).getUTCDate(); }
+function dispPlazo(hoy) { const d = +hoy.slice(8); return { mes: mesMas(hoy.slice(0, 7), 1), dia: d, abierto: d <= DISP_CIERRE }; }
+function pideDisp(D, u) { return !!u && u.categoria === 'ENF' && u.rol !== 'supervisor' && (u.rol === 'usuario' || D.guardias.some(g => g.titular === u.nombre)); }
 Object.assign(core, {
+  guardarDisp(D, me, mes, dias) {
+    asegurar(D);
+    const p = dispPlazo(fromDayNum(Math.floor(nowMin() / 1440)));
+    if (me.categoria !== 'ENF') err('Los disponibles son solo para enfermería.');
+    if (mes !== p.mes) err('Solo se pueden enviar los disponibles del mes siguiente.');
+    if (!p.abierto) err('El plazo se cerró el día 10. Envíalos por correo o WhatsApp a los responsables.');
+    const at = new Date().toISOString(), x = D.disponibles.find(d => d.nombre === me.nombre && d.mes === mes + '-01');
+    if (x) Object.assign(x, { dias, actualizado: at }); else D.disponibles.push({ nombre: me.nombre, mes: mes + '-01', dias, enviado: at, actualizado: at });
+  },
   crearAviso(D, me, d) {
     asegurar(D);
     if (!(d.texto || '').trim()) err('Describe el aviso.');
@@ -584,6 +610,9 @@ const DemoStore = {
   async load() { return clone(this.D); },
   me() { const n = LS.get('sva4380-demo-user') || 'Ana López'; return this.D.usuarios.find(u => u.nombre === n) || this.D.usuarios[0]; },
   async run(fn, ...a) { if (esSup(this.me())) throw new Error('Tu perfil es de supervisor: puedes consultarlo todo, pero no modificar nada.'); const copy = clone(this.D); const r = core[fn](copy, this.me(), ...a); this.D = copy; this.save(); return r; },
+  async resumenDisp(mes) {
+    return this.D.usuarios.filter(u => pideDisp(this.D, u)).map(u => { const d = (this.D.disponibles || []).find(x => x.nombre === u.nombre && x.mes === mes + '-01') || {}; return { nombre: u.nombre, externo: !!u.externo, enviado: d.enviado || null, actualizado: d.actualizado || null, dias: d.dias || null }; });
+  },
   reset() { LS.del(this.key); this.D = seedDemo(); this.save(); },
   async subirFoto(id, blob) { return await blobADataURL(blob); },
   async fotoUrls(paths) { const m = {}; paths.forEach(p => m[p] = p); return m; },
@@ -623,17 +652,19 @@ const SupaStore = {
       sb.from('avisos').select('*').or('estado.eq.abierto,resuelto_en.gte.' + hace30).order('creado', { ascending: false }),
       sb.from('incidencias').select('*').gte('fecha', fromDayNum(hoy - 60)).order('fecha', { ascending: false }).order('creado', { ascending: false }),
       sb.from('procedimientos').select('*').order('categoria').order('titulo'),
-      sb.from('contactos').select('*').order('orden').order('nombre')
+      sb.from('contactos').select('*').order('orden').order('nombre'),
+      sb.from('disponibles').select('*').gte('mes', mesMas(hoyStr().slice(0, 7), 0) + '-01')
     ]);
     // Si aún no se ha ejecutado fase2.sql, las tablas nuevas no existen: la app sigue funcionando sin ellas
-    const fase2 = r.slice(5).every(x => !x.error);
+    const fase2 = r.slice(5, 9).every(x => !x.error);
     for (const x of r.slice(0, 5)) if (x.error) throw x.error;
     const D = { guardias: r[0].data, ofertas: r[1].data, propuestas: r[2].data, historial: r[3].data, usuarios: r[4].data,
-      avisos: fase2 ? r[5].data : [], incidencias: fase2 ? r[6].data : [], procedimientos: fase2 ? r[7].data : [], contactos: fase2 ? r[8].data : [], fase2 };
+      avisos: fase2 ? r[5].data : [], incidencias: fase2 ? r[6].data : [], procedimientos: fase2 ? r[7].data : [], contactos: fase2 ? r[8].data : [], disponibles: r[9].data || [], fase2 };
     LS.set('sva4380-cache', { D, at: new Date().toISOString() });
     return D;
   },
   me() { return this.perfil; },
+  async resumenDisp(mes) { return await this.rpc('resumen_disponibles', { p_mes: mes + '-01' }); },
   async rpc(name, args) {
     const { data, error } = await this.sb.rpc(name, args);
     if (error) throw new Error(/could not find the function|PGRST202/i.test(error.message + ' ' + (error.code || '')) ? 'Esta opción necesita actualizar la base de datos. Avisa al administrador.' : error.message);
@@ -663,6 +694,7 @@ const SupaStore = {
       guardarContacto: () => this.rpc('guardar_contacto', { p_id: a[0].id || null, p_nombre: a[0].nombre, p_telefono: a[0].telefono, p_nota: a[0].nota || '', p_orden: +a[0].orden || 0 }),
       borrarContacto: () => this.rpc('borrar_contacto', { p_id: a[0] })
     };
+    m.guardarDisp = () => this.rpc('guardar_disponibles', { p_mes: a[0] + '-01', p_dias: a[1] });
     if (!m[fn]) throw new Error('Acción desconocida: ' + fn);
     return await m[fn]();
   },
@@ -763,7 +795,7 @@ async function obtenerPdf(p) {
 
 /* ================= ESTADO Y UTILIDADES DE INTERFAZ ================= */
 const S = { D: null, tab: 'inicio', sub: null, mes: null, cat: 'ENF', soloMias: false, offline: false, cacheAt: null, sheet: null, authMode: 'login',
-  avisosSeg: 'avisos', verResueltos: false, fotoUrl: {}, cola: [], pdfOffline: new Set(), procFiltro: '', procCat: '', procGestion: false, horasMes: null };
+  avisosSeg: 'avisos', verResueltos: false, fotoUrl: {}, cola: [], pdfOffline: new Set(), procFiltro: '', procCat: '', procGestion: false, horasMes: null, dispPin: '24h', dispDraft: null, dispMes: null, dispRes: null, dispErr: '' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const me = () => Store.me();
@@ -854,6 +886,9 @@ function vInicio() {
   h += '</div>';
   if (S.cola.length) h += '<div class="banner">' + S.cola.length + ' registro' + (S.cola.length > 1 ? 's' : '') + ' pendiente' + (S.cola.length > 1 ? 's' : '') + ' de enviar. Se enviarán solos al recuperar conexión.</div>';
   if (pendientes) h += '<button class="banner" style="border:0;text-align:left" data-tab-go="tablon">Tienes ' + pendientes + ' propuesta' + (pendientes > 1 ? 's' : '') + ' de cambio esperando tu respuesta →</button>';
+  const pz = dispPlazo(hoyStr());
+  if (pideDisp(S.D, u) && pz.abierto && pz.dia >= 5 && !miDisp(pz.mes))
+    h += '<button class="banner" style="border:0;text-align:left" data-act="irDisp"><b>' + (pz.dia === DISP_CIERRE ? 'Hoy se cierra el plazo.' : 'Envía tus disponibles de ' + MESES[+pz.mes.slice(5) - 1] + '.') + '</b> ' + (pz.dia === DISP_CIERRE ? 'Aún no has enviado tus disponibles de ' + MESES[+pz.mes.slice(5) - 1] : 'Tienes hasta el día 10') + ' →</button>';
   h += '<div class="stack"><h3>De guardia ahora</h3>';
   const ahoraTodos = enCurso.concat(enCursoOtra);
   h += ahoraTodos.length ? '<div class="slots">' + ahoraTodos.map(g => chip(g)).join('') + '</div>' : '<p class="muted" style="margin:0">Nadie en este momento según el cuadrante cargado.</p>';
@@ -996,8 +1031,14 @@ function vMas() {
   if (S.sub === 'procs') return vProcs();
   if (S.sub === 'tels') return vTels();
   if (S.sub === 'horas') return vHoras();
+  if (S.sub === 'disp' && pideDisp(S.D, me())) return vDisp();
+  if (S.sub === 'dispadm' && veDisp(me())) return vDispAdm();
   const u = me();
   let h = '<div class="stack"><h1>Más</h1></div>';
+  if (pideDisp(S.D, u)) {
+    const pz = dispPlazo(hoyStr()), en = miDisp(pz.mes), mm = MESES[+pz.mes.slice(5) - 1];
+    h += '<div class="card menu"><button class="mi" data-act="sub" data-v="disp"><div><b>Mis disponibles de ' + mm + '</b><div class="sub">' + (en ? 'Enviados el ' + fechaHora(en.actualizado) + (pz.abierto ? ' · puedes cambiarlos hasta el día 10' : '') : pz.abierto ? 'Sin enviar · plazo hasta el día 10' : 'Plazo cerrado el día 10') + '</div></div><span class="arr">›</span></button></div>';
+  }
   h += '<div class="card menu">' +
     '<button class="mi" data-act="sub" data-v="procs"><div><b>Procedimientos y guías</b><div class="sub">' + (((S.D.procedimientos || []).length) + Fichas.lista.length) + ' documentos · fichas y PDF</div></div><span class="arr">›</span></button>' +
     '<button class="mi" data-act="sub" data-v="tels"><div><b>Teléfonos útiles</b><div class="sub">' + ((S.D.contactos || []).length) + ' contactos</div></div><span class="arr">›</span></button>' +
@@ -1007,12 +1048,12 @@ function vMas() {
     '<a href="' + esc(CONFIG.GRAFCAN_URL) + '" target="_blank" rel="noopener"><div><b>Visor GRAFCAN</b><div class="sub">Mapas de Canarias: callejero, ortofoto y búsqueda de direcciones. Se abre en el navegador.</div></div><span class="arr">↗</span></a>' +
     (esSup(u) ? '' : '<button class="mi" data-act="ics"><div><b>Añadir mis guardias al calendario</b><div class="sub">Descarga un archivo para Google Calendar o el calendario del iPhone</div></div><span class="arr">↓</span></button>') +
     '</div>';
-  if (!esSup(u)) h += tarjetaNotif();
-  else h += '<div class="stack"><h3>Supervisión</h3><div class="card menu"><button class="mi" data-act="sub" data-v="horas"><div><b>Resumen de horas</b><div class="sub">Guardias y horas por persona y mes</div></div><span class="arr">›</span></button></div></div>';
+  h += tarjetaNotif();
+  if (esSup(u)) h += '<div class="stack"><h3>Supervisión</h3><div class="card menu"><button class="mi" data-act="sub" data-v="dispadm"><div><b>Disponibles de enfermería</b><div class="sub">Quién los ha enviado y Excel del mes</div></div><span class="arr">›</span></button><button class="mi" data-act="sub" data-v="horas"><div><b>Resumen de horas</b><div class="sub">Guardias y horas por persona y mes</div></div><span class="arr">›</span></button></div></div>';
   if (u.rol === 'admin') {
     h += '<div class="stack"><h3>Administración</h3><div class="card menu">' +
       '<button class="mi" data-act="importSheet"><div><b>Importar cuadrante</b><div class="sub">Pega las celdas desde Excel o sube el .xlsx</div></div><span class="arr">›</span></button>' +
-      '<button class="mi" data-act="sub" data-v="horas"><div><b>Resumen de horas</b><div class="sub">Guardias y horas por persona y mes</div></div><span class="arr">›</span></button>' +
+      '<button class="mi" data-act="sub" data-v="dispadm"><div><b>Disponibles de enfermería</b><div class="sub">Quién los ha enviado y Excel del mes</div></div><span class="arr">›</span></button><button class="mi" data-act="sub" data-v="horas"><div><b>Resumen de horas</b><div class="sub">Guardias y horas por persona y mes</div></div><span class="arr">›</span></button>' +
       (DEMO ? '' : '<button class="mi" data-act="usuariosSheet"><div><b>Usuarios</b><div class="sub">' + S.D.usuarios.filter(x => !x.aprobado).length + ' pendientes de aprobar</div></div><span class="arr">›</span></button>') +
       '</div><p class="muted" style="margin:0;font-size:14px">Para asignar una guardia libre a un externo, tócala en el cuadrante.</p></div>';
   }
@@ -1184,6 +1225,134 @@ function vHoras() {
   return h;
 }
 
+/* ---------- Disponibles ---------- */
+const veDisp = u => !!u && (u.rol === 'admin' || u.rol === 'supervisor');
+const miDisp = mes => (S.D.disponibles || []).find(d => d.mes.slice(0, 7) === mes && (!DEMO || d.nombre === me().nombre));
+const claveDraft = mes => 'sva4380-disp-' + mes + '-' + me().nombre;
+function dispDraft(mes) {
+  const k = claveDraft(mes);
+  if (!S.dispDraft || S.dispDraft.k !== k) S.dispDraft = { k, dias: LS.get(k) || { ...((miDisp(mes) || {}).dias || {}) } };
+  return S.dispDraft.dias;
+}
+function dispGuardar(mes) { LS.set(claveDraft(mes), S.dispDraft.dias); render(); }
+const mismosDias = (a, b) => { const f = o => Object.keys(o || {}).sort().map(k => k + o[k]).join(); return f(a) === f(b); };
+function vDisp() {
+  const pz = dispPlazo(hoyStr()), mes = pz.mes, en = miDisp(mes), u = me(), mm = MESES[+mes.slice(5) - 1];
+  const dias = pz.abierto ? dispDraft(mes) : ((en || {}).dias || {}), n = Object.keys(dias).length;
+  const cambios = pz.abierto && en && !mismosDias(dias, en.dias);
+  let h = cabeceraSub('Disponibles de ' + mesLargo(mes));
+  h += '<div class="row">' + (en ? '<span class="badge ok">Enviados · ' + fechaHora(en.actualizado) + '</span>' : '<span class="badge pend">Sin enviar</span>') + (cambios ? '<span class="badge urg">Cambios sin enviar</span>' : '') + '</div>';
+  if (!pz.abierto) h += '<div class="banner">El plazo se cerró el día 10.' + (en ? ' Si tienes que cambiar algo, avisa por correo o WhatsApp a los responsables.' : ' Envía tus disponibles por correo o WhatsApp a los responsables.') + '</div>';
+  else h += '<p class="muted" style="margin:0">1. Elige el turno. 2. Toca los días en los que puedes hacerlo. 3. Pulsa <b>Enviar</b>. Puedes cambiarlos y volver a enviarlos hasta el día 10 incluido.</p>' +
+    '<div class="pines" role="group" aria-label="Turno que vas a marcar">' + Object.keys(DISP).map(k => '<button class="pin ' + DISP[k].cls + '" data-act="dispPin" data-v="' + k + '" aria-pressed="' + (S.dispPin === k) + '">' + DISP[k].t + '<small>' + DISP[k].h + '</small></button>').join('') + '</div>';
+  const hueco = (new Date(dayNum(mes + '-01') * 86400000).getUTCDay() + 6) % 7;
+  let gua = 0;
+  h += '<div class="calsem">' + ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(d => '<div class="ds">' + d + '</div>').join('') + '<div></div>'.repeat(hueco);
+  for (let i = 1; i <= diasMes(mes); i++) {
+    const f = mes + '-' + String(i).padStart(2, '0'), t = dias[f], wd = (hueco + i - 1) % 7, g = S.D.guardias.some(x => x.titular === u.nombre && x.fecha === f);
+    if (g) gua++;
+    h += '<button class="cald' + (wd > 4 ? ' we' : '') + (t ? ' on ' + DISP[t].cls : '') + (g ? ' gua' : '') + '" data-act="dispDia" data-f="' + f + '"' + (pz.abierto ? '' : ' disabled') + ' aria-label="' + esc(fechaLarga(f)) + ': ' + (t ? DISP[t].t : 'sin marcar') + '"><b>' + i + '</b><span>' + (t ? { '24h': '24 h', D: 'Diurno', N: 'Noct.', C: 'Cualq.' }[t] : '&nbsp;') + '</span></button>';
+  }
+  h += '</div>';
+  if (gua) h += '<p class="muted" style="margin:0;font-size:14px">Los días con borde ya tienes guardia asignada.</p>';
+  if (pz.abierto) {
+    h += '<div class="row"><button class="btn ghost" style="flex:1" data-act="dispTodo">Rellenar los libres</button><button class="btn ghost" style="flex:1" data-act="dispVaciar"' + (n ? '' : ' disabled') + '>Borrar todo</button></div>';
+    h += '<button class="btn primary block" data-act="dispEnviar"' + (S.offline || (en && !cambios) ? ' disabled' : '') + '>' + (en && !cambios ? 'Enviados: ' + (n ? n + (n === 1 ? ' día' : ' días') : 'sin disponibilidad') : n ? (en ? 'Enviar los cambios' : 'Enviar') + ' (' + n + (n === 1 ? ' día)' : ' días)') : 'No tengo ningún día disponible') + '</button>';
+    if (S.offline) h += '<p class="err" style="margin:0">Sin conexión. Lo marcado queda guardado en este móvil, pero tienes que enviarlo cuando tengas cobertura.</p>';
+  } else if (en && !n) h += '<p style="margin:0">Indicaste que no tenías ningún día disponible.</p>';
+  return h + '<p class="muted" style="margin:0;font-size:14px">Solo los ven los responsables y los administradores, no tus compañeros.</p>';
+}
+async function cargarDisp(mes) {
+  S.dispMes = mes; S.dispErr = '';
+  try { const filas = await Store.resumenDisp(mes); if (S.dispMes === mes) S.dispRes = { mes, filas }; }
+  catch (e) { if (S.dispMes === mes) { S.dispRes = null; S.dispErr = esRed(e) ? 'Necesitas conexión para ver los disponibles.' : e.message; } }
+  if (S.tab === 'mas' && S.sub === 'dispadm') render();
+}
+function vDispAdm() {
+  const act = hoyStr().slice(0, 7), pz = dispPlazo(hoyStr());
+  if (!S.dispMes) S.dispMes = pz.mes;
+  const mes = S.dispMes;
+  let h = cabeceraSub('Disponibles de enfermería');
+  h += '<label class="f">Mes<select id="dispMes">' + [1, 0, -1, -2, -3].map(n => mesMas(act, n)).map(m => '<option value="' + m + '"' + (m === mes ? ' selected' : '') + '>' + mesLargo(m) + '</option>').join('') + '</select></label>';
+  if (S.dispErr) return h + '<div class="empty">' + esc(S.dispErr) + '</div><button class="btn block" data-act="dispRecargar">Reintentar</button>';
+  if (!S.dispRes || S.dispRes.mes !== mes) { setTimeout(() => { if (!S.dispRes || S.dispRes.mes !== mes) cargarDisp(mes); }, 0); return h + '<p class="muted">Cargando…</p>'; }
+  const fs = S.dispRes.filas, si = fs.filter(f => f.enviado), no = fs.filter(f => !f.enviado);
+  const cerrado = mes < pz.mes || !pz.abierto;
+  h += '<div class="card stack"><div><b class="mono" style="font-size:24px">' + si.length + ' de ' + fs.length + '</b> <span class="muted">los han enviado</span></div><div class="muted">' + (cerrado ? 'Plazo cerrado.' : 'Plazo abierto hasta el día 10. El Excel aún puede cambiar.') + '</div>' +
+    '<button class="btn primary block" data-act="dispExcel"' + (S.offline ? ' disabled' : '') + '>Descargar Excel</button></div>';
+  if (no.length) h += '<div class="stack"><h3>Sin enviar (' + no.length + ')</h3><div class="card">' + no.map(f => esc(f.nombre)).join(' · ') + '</div></div>';
+  if (si.length) h += '<div class="stack"><h3>Enviados (' + si.length + ')</h3><div class="tablewrap"><table><thead><tr><th>Nombre</th><th class="num">Días</th><th>Enviado</th></tr></thead><tbody>' +
+    si.map(f => { const n = Object.keys(f.dias).length; return '<tr><td>' + esc(f.nombre) + (f.externo ? ' <span class="muted">(ext.)</span>' : '') + '</td><td class="num">' + (n || 'Ninguno') + '</td><td>' + fechaHora(f.actualizado) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  if (!window.ExcelJS && !S.offline) cargarExcel().catch(() => {});
+  return h;
+}
+const cargarExcel = () => cargarExcel.p || (cargarExcel.p = cargarScript('vendor/exceljs.min.js').catch(e => { cargarExcel.p = null; throw e; }));
+async function excelDisp(mes, filas) {
+  await cargarExcel();
+  const wb = new ExcelJS.Workbook(), nd = diasMes(mes), F = i => mes + '-' + String(i).padStart(2, '0');
+  const COL = { '24h': ['FF1F1D1D', 'FFFFFFFF'], D: ['FFFFE08A', 'FF1F1D1D'], N: ['FF27408B', 'FFFFFFFF'], C: ['FF2E7D5B', 'FFFFFFFF'] };
+  const fill = c => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: c } });
+  const linea = { style: 'thin', color: { argb: 'FFBFB8B8' } }, borde = { top: linea, left: linea, bottom: linea, right: linea };
+  const L = n => { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const wd = i => new Date(dayNum(F(i)) * 86400000).getUTCDay(), finde = i => wd(i) === 0 || wd(i) === 6;
+  const orden = filas.slice().sort((a, b) => (a.externo - b.externo) || a.nombre.localeCompare(b.nombre, 'es'));
+  const env = orden.filter(f => f.enviado).length;
+  // Hoja 1: una fila por persona y una columna por día
+  const ws = wb.addWorksheet('Disponibles', { views: [{ state: 'frozen', xSplit: 2, ySplit: 5 }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '4:5', margins: { left: .3, right: .3, top: .4, bottom: .4, header: .2, footer: .2 } } });
+  const ult = nd + 4;
+  ws.getCell(1, 1).value = 'DISPONIBLES DE ENFERMERÍA · 43.80 SVA-E · ' + mesLargo(mes).toUpperCase(); ws.getCell(1, 1).font = { bold: true, size: 14 };
+  ws.getCell(2, 1).value = 'Enviados: ' + env + ' de ' + orden.length + ' · Generado el ' + new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) + ' desde la app';
+  [['24h', '24 = 24 h (9–9)'], ['D', 'D = Diurno (9–21)'], ['N', 'N = Nocturno (21–9)'], ['C', 'C = Cualquiera de los tres']].forEach(([k, t], i) => {
+    const c0 = 3 + i * 7; ws.mergeCells(3, c0, 3, c0 + 5); const c = ws.getCell(3, c0); c.value = t; c.fill = fill(COL[k][0]); c.font = { color: { argb: COL[k][1] }, bold: true, size: 10 }; c.alignment = { horizontal: 'center' };
+  });
+  const cab = (r, c, v) => { const x = ws.getCell(r, c); x.value = v; x.font = { bold: true, color: { argb: 'FFFFFFFF' } }; x.fill = fill(c > 2 && c <= nd + 2 && finde(c - 2) ? 'FF6B0D13' : 'FFA3131B'); x.alignment = { horizontal: c === 1 ? 'left' : 'center', vertical: 'middle' }; x.border = borde; };
+  cab(4, 1, 'NOMBRE'); cab(4, 2, 'TIPO'); cab(5, 1, null); cab(5, 2, null);
+  for (let i = 1; i <= nd; i++) { cab(4, i + 2, DIAS[wd(i)].charAt(0).toUpperCase() + DIAS[wd(i)].slice(1)); cab(5, i + 2, i); }
+  cab(4, nd + 3, 'DÍAS'); cab(5, nd + 3, null); cab(4, ult, 'ENVÍO'); cab(5, ult, null);
+  orden.forEach((f, k) => {
+    const r = 6 + k, put = (c, v) => { const x = ws.getCell(r, c); x.value = v; x.border = borde; x.alignment = { horizontal: c === 1 || c === ult ? 'left' : 'center', vertical: 'middle' }; return x; };
+    put(1, f.nombre).font = { bold: true }; put(2, f.externo ? 'Externo' : 'Fijo');
+    for (let i = 1; i <= nd; i++) {
+      const t = f.dias && f.dias[F(i)], x = put(i + 2, t ? (t === '24h' ? 24 : DISP[t].x) : null);
+      if (t) { x.fill = fill(COL[t][0]); x.font = { bold: true, color: { argb: COL[t][1] } }; } else if (!f.enviado) x.fill = fill('FFF3D9DA'); else if (finde(i)) x.fill = fill('FFEFEBEB');
+    }
+    const n = Object.keys(f.dias || {}).length;
+    put(nd + 3, { formula: 'COUNTA(' + L(3) + r + ':' + L(nd + 2) + r + ')', result: n });
+    const e = put(ult, !f.enviado ? 'NO ENVIADO' : (n ? 'Enviado ' : 'SIN DISPONIBILIDAD · ') + fechaHora(f.actualizado));
+    if (!f.enviado) e.font = { bold: true, color: { argb: 'FFA3131B' } };
+  });
+  const fin = 5 + orden.length;
+  [['Pueden 24 h (24 + C)', '24h'], ['Pueden diurno (D + C)', 'D'], ['Pueden nocturno (N + C)', 'N']].forEach(([t, k], j) => {
+    const r = fin + 2 + j; const a = ws.getCell(r, 1); a.value = t; a.font = { bold: true }; a.border = borde; ws.getCell(r, 2).border = borde;
+    for (let i = 1; i <= nd; i++) {
+      const rg = L(i + 2) + '6:' + L(i + 2) + Math.max(fin, 6), num = orden.filter(f => f.dias && (f.dias[F(i)] === k || f.dias[F(i)] === 'C')).length;
+      const x = ws.getCell(r, i + 2); x.value = { formula: 'COUNTIF(' + rg + ',' + (k === '24h' ? '24' : '"' + k + '"') + ')+COUNTIF(' + rg + ',"C")', result: num }; x.alignment = { horizontal: 'center' }; x.border = borde;
+    }
+  });
+  if (orden.length) ws.addConditionalFormatting({ ref: L(3) + (fin + 2) + ':' + L(nd + 2) + (fin + 4), rules: [{ type: 'cellIs', operator: 'equal', formulae: ['0'], priority: 1, style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFF6C9CB' } }, font: { bold: true, color: { argb: 'FFA3131B' } } } }] });
+  ws.getColumn(1).width = 25; ws.getColumn(2).width = 9; for (let i = 1; i <= nd; i++) ws.getColumn(i + 2).width = 4.6; ws.getColumn(nd + 3).width = 7; ws.getColumn(ult).width = 33;
+  // Hoja 2: nombres disponibles por día, para montar el cuadrante
+  const w2 = wb.addWorksheet('Por día', { views: [{ state: 'frozen', ySplit: 1 }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:1' } });
+  w2.columns = [{ width: 13 }, { width: 7 }, { width: 38 }, { width: 38 }, { width: 38 }, { width: 38 }];
+  const col2 = ['FECHA', 'DÍA', 'SOLO 24 H', 'SOLO DIURNO', 'SOLO NOCTURNO', 'CUALQUIER TURNO'];
+  for (let i = 0; i <= nd; i++) {
+    const vals = i ? [new Date(dayNum(F(i)) * 86400000), DIAS[wd(i)]].concat(['24h', 'D', 'N', 'C'].map(k => orden.filter(f => f.dias && f.dias[F(i)] === k).map(f => f.nombre).join(', ') || null)) : col2;
+    const lin = Math.max(1, ...vals.slice(2).map(v => Math.ceil(String(v || '').length / 34)));
+    vals.forEach((v, c) => { const x = w2.getCell(i + 1, c + 1); x.value = v; x.border = borde; x.alignment = { wrapText: true, vertical: 'middle' }; if (!i) { x.font = { bold: true, color: { argb: 'FFFFFFFF' } }; x.fill = fill('FFA3131B'); } else { if (!c) x.numFmt = 'dd/mm/yyyy'; if (finde(i)) x.fill = fill('FFEFEBEB'); } });
+    if (i) w2.getRow(i + 1).height = 16 * lin;
+  }
+  wb.eachSheet(w => w.eachRow(row => row.eachCell(c => { c.font = { size: 11, ...(c.font || {}), name: 'Calibri' }; })));
+  return new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+// En iPhone/iPad la app instalada no descarga bien archivos: se abre el menú Compartir (Archivos, Mail, WhatsApp…)
+async function entregarArchivo(nombre, blob) {
+  const f = new File([blob], nombre, { type: blob.type });
+  if (Notif.esIOS && navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  descargar(nombre, blob);
+}
+
 /* ================= HOJAS (acciones) ================= */
 function sheetGuardia(id) {
   const g = G(id), u = me(), fr = FR[g.franja];
@@ -1262,7 +1431,7 @@ function sheetImport() {
 function sheetUsuarios() {
   const yo = me();
   let h = '<div class="eyebrow">Administración</div><h2>Usuarios</h2><p class="muted" style="margin:0">El nombre debe coincidir exactamente con el del cuadrante para que cada uno vea sus guardias.' +
-    (yo.propietario ? ' Solo tú puedes cambiar los roles.<br><b>Supervisor</b>: lo ve todo, incluidas las horas, y no modifica nada; no recibe notificaciones. <b>Administrador</b>: gestiona cuadrantes, usuarios y contenidos.' : '') + '</p>';
+    (yo.propietario ? ' Solo tú puedes cambiar los roles.<br><b>Supervisor</b>: lo ve todo, incluidas las horas, y no modifica nada; solo recibe el aviso de disponibles del día 11. <b>Administrador</b>: gestiona cuadrantes, usuarios y contenidos.' : '') + '</p>';
   h += S.D.usuarios.map(x => {
     // El servidor aplica estas mismas reglas; aquí solo se ocultan los botones que no van a funcionar
     if (x.id !== yo.id && !yo.propietario && (x.propietario || x.rol === 'admin'))
@@ -1523,7 +1692,7 @@ document.addEventListener('click', async ev => {
     case 'cerrarVisor': return cerrarVisor();
     case 'guardia': S.sheet = { t: 'guardia', id }; return renderSheet();
     case 'irTablon': return go('tablon');
-    case 'sub': S.sub = b.dataset.v || null; render(); return window.scrollTo(0, 0);
+    case 'sub': S.sub = b.dataset.v || null; if (S.sub === 'dispadm') { S.dispMes = null; S.dispRes = null; S.dispErr = ''; } render(); return window.scrollTo(0, 0);
     case 'perf': return abrirPerf('perf');
     case 'vent': return abrirPerf('vent');
     case 'notifOn': try { b.disabled = true; await Notif.activar(); toast('Notificaciones activadas'); } catch (e) { toast(e.message || 'No se pudieron activar'); } return refrescarNotif();
@@ -1660,6 +1829,25 @@ document.addEventListener('click', async ev => {
       descargar('guardias-4380.ics', icsGuardias(gs, u.nombre), 'text/calendar');
       return toast(gs.length + ' guardias exportadas. Ábrelo para añadirlas a tu calendario.');
     }
+    case 'irDisp': S.tab = 'mas'; S.sub = 'disp'; render(); return window.scrollTo(0, 0);
+    case 'dispPin': S.dispPin = b.dataset.v; return render();
+    case 'dispDia': { const m = dispPlazo(hoyStr()).mes, d = dispDraft(m), f = b.dataset.f; if (d[f] === S.dispPin) delete d[f]; else d[f] = S.dispPin; return dispGuardar(m); }
+    case 'dispTodo': { const m = dispPlazo(hoyStr()).mes, d = dispDraft(m); for (let i = 1; i <= diasMes(m); i++) { const f = m + '-' + String(i).padStart(2, '0'); if (!d[f]) d[f] = S.dispPin; } return dispGuardar(m); }
+    case 'dispVaciar': { const m = dispPlazo(hoyStr()).mes; dispDraft(m); S.dispDraft.dias = {}; return dispGuardar(m); }
+    case 'dispEnviar': {
+      const m = dispPlazo(hoyStr()).mes, d = dispDraft(m);
+      if (!Object.keys(d).length && !b.dataset.ok) { b.dataset.ok = '1'; b.textContent = 'Pulsa otra vez para confirmar que no puedes ningún día'; return; }
+      b.disabled = true;
+      if (await accion('guardarDisp', [m, d], 'Disponibles enviados')) { LS.del(claveDraft(m)); S.dispDraft = null; S.dispRes = null; render(); }
+      return;
+    }
+    case 'dispRecargar': S.dispErr = ''; S.dispRes = null; return render();
+    case 'dispExcel': {
+      const m = S.dispMes, t = b.textContent; b.disabled = true; b.textContent = 'Preparando…';
+      try { const filas = await Store.resumenDisp(m); await entregarArchivo('Disponibles_enfermeria_4380_' + m + '.xlsx', await excelDisp(m, filas)); }
+      catch (e) { toast(esRed(e) ? 'Necesitas conexión para descargarlo.' : e.message || 'No se pudo crear el Excel'); }
+      b.disabled = false; b.textContent = t; return;
+    }
     case 'horasCsv': {
       const r = resumenHoras(S.D, S.horasMes);
       const csv = ['Categoria;Nombre;Guardias 24h;Guardias 12h;Horas'].concat(r.filas.map(f => [f.categoria, f.nombre, f.g24, f.g12, f.horas].join(';')), ['-;Sin cubrir (externos);;' + r.libres.guardias + ';' + r.libres.horas]).join('\r\n');
@@ -1669,6 +1857,7 @@ document.addEventListener('click', async ev => {
 });
 document.addEventListener('change', ev => {
   if (ev.target.id === 'demoUser') { LS.set('sva4380-demo-user', ev.target.value); S.sheet = null; render(); toast('Ahora ves la app como ' + ev.target.value); }
+  if (ev.target.id === 'dispMes') { S.dispMes = ev.target.value; S.dispRes = null; S.dispErr = ''; render(); }
   if (ev.target.id === 'horasMes') { S.horasMes = ev.target.value; render(); }
 });
 document.addEventListener('input', ev => {
@@ -1747,8 +1936,8 @@ function tarjetaNotif() {
   const e = S.notif;
   if (!e || e === 'demo') return '';
   const txt = {
-    activas: '<b style="color:var(--free)">Activadas en este móvil.</b> Te llegarán las guardias que se publiquen en el tablón de tu categoría y, al empezar tu guardia, los avisos e incidencias del turno anterior.',
-    inactivas: 'Recibe en el móvil las guardias que se cedan o cambien en el tablón (de tu categoría) y, al empezar tu guardia, los avisos de material y las incidencias del turno anterior.',
+    activas: '<b style="color:var(--free)">Activadas en este móvil.</b> ' + (esSup(me()) ? 'El día 11 de cada mes te avisaremos de que ya puedes descargar los disponibles de enfermería.' : 'Te llegarán las guardias que se publiquen en el tablón de tu categoría y, al empezar tu guardia, los avisos e incidencias del turno anterior.' + (pideDisp(S.D, me()) ? ' También, los días 5 y 10, el recordatorio para enviar tus disponibles.' : '')),
+    inactivas: esSup(me()) ? 'Recibe un aviso el día 11 de cada mes, cuando ya puedas descargar los disponibles de enfermería.' : 'Recibe en el móvil las guardias que se cedan o cambien en el tablón (de tu categoría) y, al empezar tu guardia, los avisos de material y las incidencias del turno anterior.' + (pideDisp(S.D, me()) ? ' También, los días 5 y 10, el recordatorio para enviar tus disponibles.' : ''),
     'ios-instalar': 'En iPhone o iPad solo funcionan con la app <b>instalada</b>: ábrela en Safari → Compartir → «Añadir a pantalla de inicio», y actívalas desde ahí.',
     denegado: 'Has bloqueado las notificaciones. Actívalas en los ajustes del móvil (Notificaciones → esta app) y vuelve aquí.',
     'no-soportado': 'Este navegador no admite notificaciones. Prueba con Chrome (Android) o con la app instalada (iPhone).'
@@ -1765,6 +1954,7 @@ async function arrancar() {
     if (!DEMO && !Store.session) { $('#tabs').hidden = true; $('#main').innerHTML = vAuth(); return; }
     const ir = new URLSearchParams(location.search).get('ir');
     if (ir === 'tablon') { S.tab = 'tablon'; history.replaceState(null, '', location.pathname); }
+    else if (ir === 'disp' || ir === 'dispadm') { S.tab = 'mas'; S.sub = ir; history.replaceState(null, '', location.pathname); }
     else if (ir) { S.tab = 'avisos'; S.avisosSeg = ir === 'incid' ? 'incid' : 'avisos'; history.replaceState(null, '', location.pathname); }
     if (await refrescar()) { render(); Cola.enviar(); refrescarNotif(); }
   } catch (e) {
