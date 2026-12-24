@@ -85,3 +85,10 @@ Copia compilada de github.com/jaacos/guia-perfusion que se abre dentro de la app
 - Para actualizarla tras cambiar la guía: `bash scripts/actualizar-perfusion.sh`, revisar y hacer commit + push. `perfusion/ORIGEN.txt` indica de qué versión es la copia.
 - El script ajusta dos cosas al copiarla: registra su service worker en su carpeta y hace que solo borre sus propias cachés (comparte dominio con la app).
 
+
+## Curso y simulador de ventilación (carpeta `ventilacion/`)
+Página única que se abre dentro de la app (Más → Ventilación con el Monnal T60). Funciona sin conexión tras abrirla una vez con cobertura, con su propio service worker y caché (`t60-`).
+- De momento la entrada del menú solo la ven los administradores (condición `rol` en `vMas` y `abrirPerf`). La dirección directa no está protegida.
+- No incluye el apartado «Sin médico» del curso original, pendiente de revisión jurídica.
+- Es un borrador formativo sin validación clínica: el aviso está en el menú, en la barra y dentro del curso.
+- Para actualizarla: sustituir `ventilacion/index.html` conservando el aviso y subir `V` en `ventilacion/sw.js`.

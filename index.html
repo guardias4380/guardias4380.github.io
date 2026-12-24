@@ -230,7 +230,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_Tjj1j2pBRvK_lUKBYhnraA_PHKA6Tbm',
   MULTIEMERGENCIAS_URL: 'https://multiemergencias.ai.studio/',
   GRAFCAN_URL: 'https://visor.grafcan.es/',
-  VERSION: '0.5.1'
+  VERSION: '0.6.0'
 };
 </script>
 
@@ -991,6 +991,8 @@ function vMas() {
     '<button class="mi" data-act="sub" data-v="tels"><div><b>Teléfonos útiles</b><div class="sub">' + ((S.D.contactos || []).length) + ' contactos</div></div><span class="arr">›</span></button>' +
     '<a href="' + esc(CONFIG.MULTIEMERGENCIAS_URL) + '" target="_blank" rel="noopener"><div><b>Multiemergencias</b><div class="sub">Herramienta de escena. Se abre como app independiente.</div></div><span class="arr">↗</span></a>' +
     '<button class="mi" data-act="perf"><div><b>Guía Rápida de Perfusión</b><div class="sub">Diluciones y ritmos con jeringa de 50 mL. <b style="color:var(--warn)">Borrador pendiente de validación por Farmacia</b>.</div></div><span class="arr">›</span></button>' +
+    // Mientras no esté validado, solo lo ven los administradores. Para abrirlo a todos, quitar esta condición y la de abrirPerf.
+    (u.rol !== 'admin' ? '' : '<button class="mi" data-act="vent"><div><b>Ventilación con el Monnal T60</b><div class="sub">Curso y simulador: volumen control, CPAP y BiPAP. <b style="color:var(--warn)">Borrador formativo sin validación clínica</b>. Solo visible para administradores.</div></div><span class="arr">›</span></button>') +
     '<a href="' + esc(CONFIG.GRAFCAN_URL) + '" target="_blank" rel="noopener"><div><b>Visor GRAFCAN</b><div class="sub">Mapas de Canarias: callejero, ortofoto y búsqueda de direcciones. Se abre en el navegador.</div></div><span class="arr">↗</span></a>' +
     '<button class="mi" data-act="ics"><div><b>Añadir mis guardias al calendario</b><div class="sub">Descarga un archivo para Google Calendar o el calendario del iPhone</div></div><span class="arr">↓</span></button>' +
     '</div>';
@@ -1470,12 +1472,18 @@ async function crearConCola(kind, datos, file) {
 }
 
 /* ================= EVENTOS ================= */
-function abrirPerf() {
+const INCRUSTADAS = {
+  perf: { t: 'Guía Rápida de Perfusión', s: 'BORRADOR · pendiente de validación por Farmacia · comprobar con la Guía oficial', src: 'perfusion/index.html' },
+  vent: { t: 'Ventilación con el Monnal T60', s: 'BORRADOR FORMATIVO · sin validación clínica · no usar para ajustar a un paciente', src: 'ventilacion/index.html' }
+};
+function abrirPerf(cual) {
   if (document.getElementById('perfov')) return;
+  if (cual === 'vent' && me().rol !== 'admin') return;
+  const x = INCRUSTADAS[cual] || INCRUSTADAS.perf;
   const d = document.createElement('div');
   d.id = 'perfov';
-  d.innerHTML = '<div class="pbar"><button data-act="perfCerrar" aria-label="Volver">‹ Volver</button><div class="t"><b>Guía Rápida de Perfusión</b><span>BORRADOR · pendiente de validación por Farmacia · comprobar con la Guía oficial</span></div></div>' +
-    '<iframe src="perfusion/index.html" title="Guía Rápida de Perfusión"></iframe>';
+  d.innerHTML = '<div class="pbar"><button data-act="perfCerrar" aria-label="Volver">‹ Volver</button><div class="t"><b>' + x.t + '</b><span>' + x.s + '</span></div></div>' +
+    '<iframe src="' + x.src + '" title="' + x.t + '" allow="autoplay; clipboard-write"></iframe>';
   document.body.appendChild(d);
   document.body.style.overflow = 'hidden';
   try { history.pushState({ perf: 1 }, ''); } catch (e) {}
@@ -1498,7 +1506,8 @@ document.addEventListener('click', async ev => {
     case 'guardia': S.sheet = { t: 'guardia', id }; return renderSheet();
     case 'irTablon': return go('tablon');
     case 'sub': S.sub = b.dataset.v || null; render(); return window.scrollTo(0, 0);
-    case 'perf': return abrirPerf();
+    case 'perf': return abrirPerf('perf');
+    case 'vent': return abrirPerf('vent');
     case 'notifOn': try { b.disabled = true; await Notif.activar(); toast('Notificaciones activadas'); } catch (e) { toast(e.message || 'No se pudieron activar'); } return refrescarNotif();
     case 'notifOff': await Notif.desactivar(); toast('Notificaciones desactivadas en este móvil'); return refrescarNotif();
     case 'notifTest': try { await Store.rpc('probar_notificacion', {}); toast('Enviada: te llegará en menos de un minuto'); } catch (e) { toast(e.message); } return;

@@ -1,0 +1,2 @@
+Copia del curso «Curso Monnal T60» generada el 2026-12-24.
+Al sustituir index.html, subir el número de V en ventilacion/sw.js.

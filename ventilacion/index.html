@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curso Monnal T60</title>
+<meta name="theme-color" content="#0b4650"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Curso T60">
+<meta name="claude:search" content="Curso interactivo en español de ventilación mecánica prehospitalaria con el Monnal T60. Simulador de volumen control, CPAP y presión de soporte con curvas de presión, flujo y CO₂, constantes del paciente, alarmas, averías, fármacos, botella de oxígeno, siete escenarios guiados y registro. Incluye teoría, patologías, casos, examen y calculadoras.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1719);--ink:light-dark(#122326,#e6f0f1);--mut:light-dark(#4a5f63,#a3b8bb);--top:light-dark(#0b4650,#08333a);--sky:light-dark(#d5edf2,#15353c);--line:light-dark(#bcd0d4,#2b474c);--red:light-dark(#c4321d,#ff8069);--ok:light-dark(#0b6b57,#6fd6bb);--btn:light-dark(#0b4650,#8fd3e0);--btnk:light-dark(#fff,#062227)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:clamp(30px,5vw,42px);margin-bottom:12px}h3{font-size:23px;margin:34px 0 8px}
+p,ul,ol{max-width:68ch;margin:0 0 12px}li{margin-bottom:6px}a{color:var(--btn)}
+.band{padding:clamp(26px,4vw,52px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.lead{font-size:19px;line-height:1.45}.mut{color:var(--mut)}.sm{font-size:14.5px}
+.warn{background:light-dark(#fde6e1,#43201a);padding:14px 16px;border-radius:8px;max-width:72ch;margin:14px 0}
+.key{background:var(--sky);padding:14px 16px;border-radius:8px;max-width:72ch;margin:14px 0}
+.warn p:last-child,.key p:last-child{margin:0}
+button,select,input{font:600 16px Barlow,sans-serif;color:inherit;min-height:44px}
+.b{background:var(--btn);color:var(--btnk);border:0;border-radius:8px;padding:10px 18px;cursor:pointer}
+.b.o{background:none;color:var(--btn);border:1.5px solid var(--btn)}
+:focus-visible{outline:3px solid #e2452f;outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px}th,td{text-align:start;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}th{font-weight:700}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--mut)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style></head><body>
+
+<style>
+header{display:flow-root;background:var(--top);color:#fff;padding:22px max(5vw,16px) 0}
+header p{color:#d5edf2;margin:8px 0 0;padding-bottom:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--top);padding:6px max(5vw,16px) 8px}
+nav div{display:flex;gap:4px;max-width:1180px;margin:auto;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#d5edf2;text-decoration:none;font-weight:600;padding:9px 12px;border-radius:8px;min-height:44px}
+nav a[aria-current]{background:#d5edf2;color:#0b3139}
+</style>
+<header><p style="margin:-22px calc(-1*max(5vw,16px)) 18px;max-width:none;background:#8f1f10;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:9px 16px;text-align:center">BORRADOR FORMATIVO, sin validación clínica. No usar para ajustar el respirador a un paciente.</p><div class="in"><h1>Curso de ventilación con el Monnal T60</h1>
+<p>De cero a manejar VMNI y volumen control en la ambulancia. <span id="prog"></span></p></div></header>
+<nav aria-label="Módulos"><div id="nav"></div></nav>
+
+<main>
+<section id="v-simulador" class="view">
+<style>
+#sim{background:var(--top);color:#fff;padding:14px max(4vw,14px) 30px}#sim .w{max-width:1240px;margin:auto}
+.md{display:flex;gap:8px;margin:0 0 10px}.md button{flex:1;border:1.5px solid #d5edf2;background:none;color:#fff;border-radius:8px;cursor:pointer;padding:6px 4px}.md [aria-pressed=true]{background:#d5edf2;color:#0b3139}
+.sel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.sel label{font-weight:600;font-size:14px}.sel select{display:block;width:100%;background:#fff;color:#122326;border:0;border-radius:8px;padding:0 8px;margin-top:3px;font-size:16px}
+#esc{background:#d5edf2;color:#0b3139;border-radius:10px;padding:12px 16px;margin-bottom:10px}#esc p{margin:0 0 6px;max-width:none}#esc p:last-child{margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.dev{background:#56595a;border-radius:20px;padding:clamp(7px,1.2vw,15px);box-shadow:inset 0 2px 0 #7d8182,inset 0 -5px 0 #3b3e3f}
+.scr{background:#122233;border-radius:8px;overflow:hidden;color:#fff}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#a9d3e0;color:#0d2a38;font-weight:600;padding:2px 6px 2px 12px;font-size:15px;min-height:46px}.bar button{background:none;border:1.5px solid currentColor;border-radius:8px;padding:0 10px;min-height:38px;font-size:14px;cursor:pointer}
+.bar.p1{background:#ffe08a}.bar.p2{background:#f6b13c}.bar.p3{background:#d8301a;color:#fff}
+canvas{display:block;width:100%;height:360px}
+.mon{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#0a1623}.mon button,.pac button{display:block;text-align:start;border:0;border-radius:0;color:#fff;cursor:pointer;background:#1b2f45;padding:6px 10px;font-size:14px;font-weight:500;line-height:1.2}.mon [aria-pressed=true]{background:#2b5f86}
+.mon b,.pac b{display:block;font:700 28px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}.mon b{color:#ffd34d}
+.set{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px;background:#a9d3e0}.set.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.set.lim{grid-template-columns:repeat(4,minmax(0,1fr));padding-top:0}
+.set div{background:#1f5a86;border-radius:8px;text-align:center;font-size:13.5px;padding-top:4px}.set.lim div{background:#7a2b20}.set b{display:block;font:700 23px/1.1 "Barlow Semi Condensed",Barlow,sans-serif}.set span{display:flex}.set button{flex:1;background:none;border:0;color:#fff;font-size:24px;cursor:pointer;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tl{width:100%;border:0;background:#a9d3e0;color:#5c1c12;font-weight:700;font-size:14.5px;text-align:start;padding:4px 12px;cursor:pointer}
+.pac{display:grid;grid-template-columns:.9fr 1.4fr .8fr .9fr 1.2fr;gap:2px;margin-top:8px;background:#000;color:#fff;border-radius:10px;overflow:hidden}.pac button{background:#0c0f12}.pac .bad{background:#8f1f10}.pac [aria-pressed=true]{box-shadow:inset 0 -4px 0 #a9d3e0}
+#est{background:#0c0f12;color:#fff;border-radius:0 0 10px 10px;margin-top:-8px;padding:12px 10px 8px;font-size:15px;line-height:1.35}
+#msg{margin:0 0 10px;font-weight:500;max-width:none}#msg.ok{background:#d4efe7;color:#0b3b30;padding:10px 14px;border-radius:8px}#msg.ko{background:#fde6e1;color:#5c1c12;padding:10px 14px;border-radius:8px}
+.tabs{display:grid;grid-template-columns:repeat(4,auto);gap:4px;margin-bottom:10px}.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#d5edf2;padding:6px 2px;cursor:pointer;font-size:15.5px}.tabs [aria-selected=true]{border-color:#fff;color:#fff}
+.bt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 16px}.bt button,.dr button{background:#d5edf2;color:#0b3139;border:0;border-radius:8px;padding:8px 8px;cursor:pointer;line-height:1.2}.bt .hot{background:#ffd9d0;color:#5c1c12}.bt button:disabled,.dr button:disabled{opacity:.45;cursor:default}
+#pan b.h{display:block;font-size:15.5px}
+.card{background:var(--bg);color:var(--ink);border-radius:12px;padding:14px 16px;margin-bottom:12px}.card h3{margin:0 0 6px}.card p{margin:0 0 10px}.card ul{margin:0;padding-left:20px}.card p:last-child{margin:0}.card .b{margin-top:4px}
+.dr{display:grid;gap:8px;margin:6px 0 16px}.dr div{display:grid;grid-template-columns:minmax(0,1fr) 48px 34px 48px;gap:6px;align-items:center;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 6px 6px 12px}.dr span{text-align:center;font-weight:700}
+.log{max-height:300px;overflow:auto;font-size:15px;line-height:1.4}.log div{display:grid;grid-template-columns:52px minmax(0,1fr);padding:5px 0;border-bottom:1px solid var(--line)}.log .r{color:var(--red);font-weight:600}
+.hb{margin:4px 0 12px;max-width:640px}.hb>div{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:15px;font-weight:600;margin-bottom:5px}.hb i{display:block;height:18px;background:var(--btn);border-radius:3px}.hb .lo{background:var(--red)}
+.ti{display:flex;max-width:640px;margin:4px 0 12px;border-radius:6px;overflow:hidden;font-weight:600;font-size:14px;line-height:1.2}.ti span{padding:8px 6px;background:var(--sky)}.ti span:first-child{background:var(--btn);color:var(--btnk)}
+.eq{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.eq span{background:var(--sky);border-radius:6px;padding:5px 9px;font-size:14px}.eq .on{background:var(--btn);color:var(--btnk);font-weight:700}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){canvas{height:270px}.sel{grid-template-columns:repeat(2,minmax(0,1fr))}.sel label:last-child{grid-column:1/-1}.set{grid-template-columns:repeat(3,minmax(0,1fr))}.set.lim{grid-template-columns:repeat(2,minmax(0,1fr))}.mon button{padding:4px 6px;font-size:13px}.mon b{font-size:24px}.pac button{padding:5px 6px;font-size:13px}.pac b{font-size:20px}.set b{font-size:21px}}
+</style>
+<div id="sim"><div class="w">
+<div class="md" id="md" role="group" aria-label="Modo"><button data-md="VCV">VCV</button><button data-md="CPAP">CPAP/NIV</button><button data-md="PSV">PSV/NIV</button></div>
+<div class="sel"><label>Paciente<select id="pat"></select></label><label>Problema<select id="fault"></select></label><label>Escenario guiado<select id="escs"></select></label></div>
+<div id="esc" aria-live="polite" hidden></div>
+<div class="grid"><div>
+<div class="dev"><div class="scr"><div class="bar" id="bar"><span id="bart">Ventilando</span><button id="snd">Sonido: no</button></div>
+<canvas id="cv" role="img" aria-label="Curvas simuladas de presión, flujo y CO₂"></canvas>
+<div class="mon" id="mon"></div><div class="set" id="set"></div>
+<button id="tl" aria-expanded="false"></button><div class="set lim" id="lim" hidden></div></div></div>
+<div class="pac" id="pac"></div><div id="est"></div></div>
+<div id="pan"><p id="msg" aria-live="polite"></p>
+<div class="tabs" id="tabs" role="tablist"><button role="tab" data-t="act">Actuar</button><button role="tab" data-t="pis">Pistas</button><button role="tab" data-t="far">Fármacos y O₂</button><button role="tab" data-t="reg">Registro</button></div>
+<div id="t-act"><div id="guess" hidden></div><div id="med"><b class="h">Medir</b><div class="bt"><button id="pi">Pausa inspiratoria</button><button id="pe">Pausa espiratoria</button></div></div>
+<b class="h">Solucionar</b><div class="bt" id="fixes"></div>
+<b class="h">Tiempo y paciente</b><div class="bt"><button id="a1">Avanzar 1 min</button><button id="a5">Avanzar 5 min</button><button id="vel"></button><button id="mute">Silenciar 2 min</button><button id="rst">Paciente nuevo</button><button id="sur">Avería sorpresa</button></div></div>
+<div id="t-pis" hidden><div class="card" id="exp"></div><div class="card"><h3>Qué te está diciendo</h3><ul id="notes"></ul><button class="b" id="chk">Comprobar mi VT</button></div></div>
+<div id="t-far" hidden><b class="h">Fármacos, según tu pauta</b><div class="dr" id="dr"></div><b class="h">Oxígeno</b><div class="bt"><button id="bot">Cambiar botella</button><button id="bl"></button></div><p class="sm" id="o2t"></p></div>
+<div id="t-reg" hidden><div class="card" id="sum"></div><div class="card"><h3>Lo que ha pasado</h3><div class="log" id="log"></div><button class="b" id="cop" style="margin-top:12px">Copiar registro</button></div></div>
+</div></div></div></div>
+<div class="band"><div class="in"><h2>Cómo sacarle partido</h2>
+<ol><li><b>Empieza por un escenario guiado.</b> Hay cuatro de volumen control y tres de VMNI.</li>
+<li><b>Calcula tú el VT.</b> Cada paciente nuevo trae talla y sexo distintos, y a veces mucho peso real para tentarte. El ventilador arranca en 480 ml, su valor por defecto.</li>
+<li><b>Va en tiempo real.</b> Usa ×10 o los botones de avanzar. El avance se detiene si salta una alarma.</li>
+<li><b>Cierra con el Registro.</b> Te dice cuánto tiempo estuvo hipóxico o hipotenso y qué se te pasó.</li></ol>
+<h3>Ejercicios en volumen control</h3>
+<ol><li><b>Asma con los ajustes de siempre.</b> Déjala a 18 rpm e I:E 1:2 y mira la tensión. Desconecta, deja espirar y reprograma a 10 rpm y 1:4.</li>
+<li><b>El límite que quita volumen.</b> Con SDRA, baja la Ppico máxima a 25. El T60 corta el soplo: la alarma suena y el VTe se queda corto.</li>
+<li><b>La ventana ciega.</b> Paciente nuevo y «Desconexión» en el primer minuto: las alarmas principales callan. ¿Cuánto tardas en verlo en la curva de CO₂?</li>
+<li><b>La Pplat antigua.</b> Haz una pausa, sube el VT 150 ml y mira la Pplat: sigue igual hasta que la midas otra vez.</li>
+<li><b>PEEP en shock.</b> Shock hemorrágico con PEEP 5 y después 12.</li>
+<li><b>Avería sorpresa</b> hasta resolver cinco seguidas.</li></ol>
+<h3>Ejercicios en VMNI</h3>
+<ol><li><b>Autodisparo.</b> PSV/NIV, trigger 1 y «Fuga de mascarilla». Corrígelo de dos maneras.</li>
+<li><b>Esfuerzos perdidos.</b> EPOC con PEEP 0 y PSV 25. Avanza 5 minutos y compara la f del ventilador con la FR real.</li>
+<li><b>Oxígeno de más.</b> EPOC con FiO₂ 100 %. Avanza 10 minutos y mira la EtCO₂.</li>
+<li><b>El precio de la presión.</b> EAP con CPAP 10 y sube la nitroglicerina. Las dos bajan la tensión.</li></ol>
+<p class="mut sm"><b>Es un modelo docente, no el software del fabricante ni un paciente real.</b> Las tendencias siguen la fisiología; las cifras, los tiempos y la respuesta a los fármacos están simplificados y no los ha validado ningún clínico. Los retardos de alarma y el corte por presión siguen el manual de la versión 2.7. No lo uses para ajustar a un paciente.</p></div></div>
+</section>
+
+<section id="v-fundamentos" class="view band" hidden><div class="in">
+<h2>Fundamentos: dos problemas y dos grupos de mandos</h2>
+<p class="lead">Casi todo ajuste responde a una de estas dos preguntas: ¿le falta oxígeno o le sobra CO₂?</p>
+<table class="stack"><thead><tr><th>Problema</th><th>Lo ves en</th><th>Lo corriges con</th><th>Cuidado con</th></tr></thead><tbody>
+<tr><td><b>Oxigenación</b></td><td>SpO₂</td><td>FiO₂ y PEEP</td><td>La PEEP puede bajar la tensión</td></tr>
+<tr><td><b>Ventilación</b></td><td>EtCO₂</td><td>Frecuencia y VT</td><td>Más frecuencia deja menos tiempo para espirar</td></tr></tbody></table>
+<h3>Volumen minuto</h3>
+<p><b>VM = VT × frecuencia.</b> Con 480 ml y 15 rpm son 7,2 l/min. Una parte, unos 150 ml por respiración en un adulto, solo llena la vía aérea y no intercambia gas. Por eso 240 ml × 30 da el mismo volumen minuto, pero elimina mucho menos CO₂.</p>
+<h3>El pulmón mide lo que mide la talla</h3>
+<p>El VT se calcula con el <b>peso predicho</b>, nunca con el real. Un paciente obeso no tiene los pulmones más grandes.</p>
+<div class="key"><p>Hombre: 50 + 0,91 × (talla en cm − 152,4)<br>Mujer: 45,5 + 0,91 × (talla en cm − 152,4)</p><p>Rango habitual: 6 a 8 ml/kg de peso predicho.</p></div>
+<h3>Cuatro presiones que no debes confundir</h3>
+<table class="stack"><thead><tr><th>Presión</th><th>Qué refleja</th><th>Referencia</th></tr></thead><tbody>
+<tr><td><b>Ppico</b></td><td>Resistencia de tubo y bronquios más rigidez del pulmón</td><td>Interpreta el cambio y compárala con la Pplat</td></tr>
+<tr><td><b>Pplat</b></td><td>Presión en el alvéolo, sin flujo</td><td>&lt; 30 cmH₂O; &lt; 28 en obstructivos</td></tr>
+<tr><td><b>PEEP</b></td><td>Presión que queda al final de la espiración</td><td>5 de partida</td></tr>
+<tr><td><b>Driving pressure</b></td><td>Pplat − PEEP total: el estiramiento de cada ciclo</td><td>&lt; 15 cmH₂O, orientativo</td></tr></tbody></table>
+<h3>Dos cuentas que localizan el problema</h3>
+<div class="key"><p><b>Compliance</b> = VT ÷ (Pplat − PEEP total). Con 500 ml y 10 cmH₂O: 50 ml/cmH₂O. Baja en SDRA, edema, neumotórax o intubación selectiva.</p>
+<p><b>Ppico − Pplat</b> refleja la resistencia. Se separan en broncoespasmo, tubo acodado o secreciones.</p></div>
+<h3>La presión positiva también afecta al corazón</h3>
+<p>Al respirar solo, la inspiración ayuda a que la sangre vuelva al corazón. El ventilador hace lo contrario. En un paciente hipovolémico, en taponamiento o con aire atrapado, pasar a presión positiva o subir la PEEP puede hundir la tensión. Toma la tensión antes y después de cada cambio relevante.</p>
+</div></section>
+
+<section id="v-equipo" class="view band" hidden><div class="in">
+<h2>El Monnal T60: conocerlo antes de necesitarlo</h2>
+<div class="warn"><p><b>Se han visto equipos con software v2.8.5 y v2.8.9; el manual consultado es de la v2.7.x.</b> Lo esencial debería coincidir, pero comprueba en tu manual y en tu pantalla cualquier tecla, valor por defecto o rango.</p></div>
+<h3>Mapa de tu pantalla</h3>
+<table class="stack"><thead><tr><th>Zona</th><th>Qué hay</th><th>Para qué te sirve</th></tr></thead><tbody>
+<tr><td><b>Arriba</b></td><td>Baterías INT y EXT, alarmas, brillo y candado</td><td>Lo primero que miras al coger el equipo</td></tr>
+<tr><td><b>Izquierda</b></td><td>Curvas de presión y flujo; tecla Congelar</td><td>Ver esfuerzo, atrapamiento y fugas</td></tr>
+<tr><td><b>Centro</b></td><td>Valores medidos en amarillo; límites de alarma en azul</td><td>Lo que el paciente recibe de verdad</td></tr>
+<tr><td><b>Abajo</b></td><td>Valores programados y modo</td><td>Lo que tú has pedido</td></tr>
+<tr><td><b>Derecha</b></td><td>100 % O₂, Tendencias, giro 180°, Menú, Inicio y rueda</td><td>Tocas, giras y validas con la rueda</td></tr></tbody></table>
+<div class="key"><p><b>Regla de lectura:</b> compara siempre lo de abajo con lo del centro. Si has pedido 580 ml y vuelven 501, hay algo que explicar.</p></div>
+<h3>Preparación al empezar la guardia</h3>
+<ol><li>Comprueba las dos baterías. El manual da unas <b>2,5 h por batería</b> a 25 °C con ajustes estándar.</li>
+<li>Revisa circuito, válvula espiratoria y filtro. El filtro bacteriológico va en la salida inspiratoria.</li>
+<li>Conecta la manguera de O₂ al ventilador <b>antes</b> que a la toma. Alta presión: <b>2,8 a 6 bar</b>.</li>
+<li>Elige la categoría correcta: adulto, niño o lactante (desde 3 kg).</li>
+<li>Lanza las <b>pruebas automáticas</b> con el circuito tapado, sigue las instrucciones y retira el tapón cuando lo pida. Duran menos de 2 minutos.</li>
+<li>Repítelas siempre que cambies el circuito o la válvula espiratoria.</li>
+<li>Comprueba que hay balón resucitador, mascarilla y aspirador a mano.</li></ol>
+<h3>Arranque de emergencia</h3>
+<p>Categoría del paciente → talla y sexo → tecla de ventilación de emergencia en VC. El equipo calcula el VT con el peso predicho: <b>8 ml/kg por defecto</b>, configurable entre 6 y 8.</p>
+<div class="warn"><p><b>Trampa:</b> si no metes la talla, el equipo asume una <b>mujer de 165 cm</b>, es decir, unos 455 ml. Es demasiado para alguien de 150 cm. Introduce siempre talla y sexo.</p></div>
+<h3>Qué modo elegir</h3>
+<table class="stack"><thead><tr><th>Modo</th><th>Qué hace</th><th>Úsalo para</th></tr></thead><tbody>
+<tr><td><b>(A)VCV</b></td><td>Garantiza el volumen; la presión es la consecuencia</td><td>Tu modo de base en el intubado</td></tr>
+<tr><td><b>(A)PCV</b></td><td>Fija la presión; el volumen varía. La PI <b>incluye</b> la PEEP</td><td>Alternativa si ya la dominas</td></tr>
+<tr><td><b>PSV/NIV</b></td><td>El paciente dispara y el equipo le ayuda</td><td>VMNI con dos niveles: EPOC, EAP</td></tr>
+<tr><td><b>CPAP</b></td><td>Presión continua, sin ayuda inspiratoria</td><td>EAP con buen esfuerzo propio</td></tr>
+<tr><td><b>CPV</b></td><td>Ventilación durante las compresiones. Solo adulto y opcional</td><td>PCR, si lo lleváis activado y entrenado</td></tr></tbody></table>
+<div class="warn"><p><b>En VCV y PCV no existe ventilación de apnea</b>, porque la frecuencia programada ya actúa de respaldo. En PSV y CPAP sí depende de que esté activada: compruébalo. Al iniciar CPAP queda desactivada dos minutos.</p></div>
+<h3>Las dos pausas</h3>
+<p>Mantén pulsada la tecla. La inspiratoria llega como máximo a 40 s y la espiratoria a 60 s, pero <b>a ti te bastan 2 o 3 segundos</b>. El paciente no debe estar haciendo esfuerzo o la cifra no vale.</p>
+<ul><li><b>Inspiratoria:</b> te da la Pplat.</li><li><b>Espiratoria:</b> te da la PEEP total. Si supera la programada, la diferencia es auto-PEEP.</li></ul>
+<div class="key"><p>La Pplat de la pantalla solo se actualiza tras una pausa inspiratoria o si hay una meseta de más de 0,3 s. <b>Si no ves meseta en la curva, el número puede ser antiguo.</b></p></div>
+<h3>Oxígeno: cuánto te queda</h3>
+<p>El equipo aspira aire ambiente y mezcla O₂. Gasta el volumen minuto del paciente más unos 5 l/min propios. Tienes la calculadora en <a href="#chuleta">Chuleta</a>. En VMNI, la fuga puede multiplicar el consumo.</p>
+</div></section>
+
+<section id="v-vcv" class="view band" hidden><div class="in">
+<h2>Volumen control: seis decisiones, siempre en el mismo orden</h2>
+<p class="lead">Tú garantizas el volumen. A cambio, tu obligación es vigilar la presión.</p>
+<table class="stack"><thead><tr><th>Mando</th><th>Partida en adulto sin patología pulmonar</th><th>Qué cambia si lo tocas</th></tr></thead><tbody>
+<tr><td><b>1. VT</b></td><td>6 a 8 ml/kg de peso predicho</td><td>Subirlo baja el CO₂ y sube la Pplat</td></tr>
+<tr><td><b>2. Frecuencia</b></td><td>12 a 16 rpm</td><td>Subirla baja el CO₂ y acorta la espiración</td></tr>
+<tr><td><b>3. PEEP</b></td><td>5 cmH₂O</td><td>Subirla puede mejorar la SpO₂ y bajar la tensión</td></tr>
+<tr><td><b>4. I:E</b></td><td>1:2</td><td>1:4 da más tiempo para vaciar y sube la Ppico</td></tr>
+<tr><td><b>5. FiO₂</b></td><td>100 % al conectar; baja en cuanto la SpO₂ sea fiable</td><td>Ajusta a objetivo, no la dejes alta por inercia</td></tr>
+<tr><td><b>6. Trigger</b></td><td>3 l/min, valor por defecto</td><td>Muy sensible: autodisparos. Poco sensible: esfuerzo perdido</td></tr></tbody></table>
+<p>Existe un séptimo mando, <b>Tplat</b>: qué parte de la inspiración se queda sin flujo, de 0 a 60 % en adulto. Una meseta de más de 0,3 s te actualiza la Pplat en cada ciclo, pero obliga a meter el aire más deprisa y sube la Ppico.</p>
+<div class="key"><p><b>El T60 no te pide el flujo: resulta de tus ajustes.</b> Con VT 480, 15 rpm e I:E 1:2, el ciclo dura 4 s y la inspiración 1,33 s: 21,6 l/min. Con I:E 1:4 sube a 36 l/min.</p></div>
+<h3>Secuencia de conexión al paciente</h3>
+<ol><li>Tubo comprobado con <b>curva de capnografía</b>, fijado y con el neumo revisado.</li>
+<li>Talla y sexo → VT. Programa el resto y ajusta las alarmas.</li>
+<li>Arranca con el circuito listo y conéctalo.</li>
+<li>Mira al paciente: ¿sube el tórax, por igual en los dos lados?</li>
+<li>Mira la pantalla: VTe, Ppico, curva de flujo y EtCO₂.</li>
+<li>Haz pausa inspiratoria. Si es obstructivo, también espiratoria.</li>
+<li>Tensión arterial. Repite la revisión a los 5 minutos y <b>después de cada movilización</b>.</li></ol>
+<h3>Ajustar con cabeza</h3>
+<table class="stack"><thead><tr><th>Ves</th><th>Primero</th><th>Después</th></tr></thead><tbody>
+<tr><td><b>EtCO₂ alta</b></td><td>¿Tubo, fuga, broncoespasmo?</td><td>Sube frecuencia de 2 en 2, salvo obstructivo</td></tr>
+<tr><td><b>EtCO₂ baja</b></td><td>¿Hipotensión, bajo gasto, TEP o PCR? Toma pulso</td><td>Si perfunde bien, baja la frecuencia</td></tr>
+<tr><td><b>SpO₂ baja</b></td><td>100 % O₂ y busca la causa (DOPE)</td><td>PEEP de 2 en 2 si la tensión lo permite</td></tr>
+<tr><td><b>Pplat ≥ 30</b></td><td>Repite la medida sin esfuerzo del paciente</td><td>Baja el VT de 1 en 1 ml/kg y compensa con frecuencia</td></tr>
+<tr><td><b>Lucha con el ventilador</b></td><td>¿Dolor, hipoxia, tubo, neumotórax?</td><td>Analgesia y sedación según protocolo</td></tr></tbody></table>
+<div class="key"><p><b>Frecuencia nueva ≈ frecuencia actual × EtCO₂ actual ÷ EtCO₂ deseada.</b> Con 12 rpm y EtCO₂ 55, para llegar a 40: 16,5 rpm. Solo vale con el mismo VT y perfusión estable. La EtCO₂ suele quedar por debajo de la CO₂ arterial, y mucho más en shock o enfermedad pulmonar.</p></div>
+<h3>Leer las curvas</h3>
+<ul><li><b>El flujo espiratorio no vuelve a cero</b> antes de la siguiente inspiración: está atrapando aire.</li>
+<li><b>Muesca hacia abajo en la presión</b> al inicio o en mitad del soplo: el paciente tira, quiere más flujo o está mal sedado.</li>
+<li><b>Curva en dientes de sierra:</b> piensa en secreciones o agua en el circuito.</li>
+<li><b>VTe claramente menor que VT:</b> fuga. Antes de alarmarte, recuerda que la precisión declarada del VTe es de ± (2,5 ml + 15 %).</li></ul>
+</div></section>
+
+<section id="v-alarmas" class="view band" hidden><div class="in">
+<h2>Alarmas: primero el paciente, luego la máquina</h2>
+<div class="warn"><p><b>Si el paciente se deteriora y no ves la causa en segundos: desconecta, ventila con balón y O₂ al 100 % y busca el fallo.</b> Si mejora con el balón, el problema está en el circuito, el equipo o los ajustes. Si el balón va duro, está en el tubo o en el tórax.</p></div>
+<h3>DOPE, en este orden</h3>
+<table class="stack"><thead><tr><th>Letra</th><th>Qué es</th><th>Cómo lo compruebas</th></tr></thead><tbody>
+<tr><td><b>D</b></td><td>Desplazamiento del tubo</td><td>Capnografía, centímetros en comisura, auscultación</td></tr>
+<tr><td><b>O</b></td><td>Obstrucción</td><td>Pasa una sonda de aspiración; busca acodamiento o mordida</td></tr>
+<tr><td><b>P</b></td><td>Neumotórax (<i>pneumothorax</i>)</td><td>Asimetría, hipotensión, Ppico y Pplat altas, ecografía</td></tr>
+<tr><td><b>E</b></td><td>Equipo</td><td>Balón, circuito, válvula espiratoria, O₂, batería</td></tr></tbody></table>
+<p>En obstructivos añade una <b>S</b>, de <i>stacking</i>: aire atrapado. Desconecta el tubo y déjalo vaciar.</p>
+<h3>Qué significa cada alarma del T60</h3>
+<table class="stack"><thead><tr><th>Alarma</th><th>Cuándo salta</th><th>Qué haces</th></tr></thead><tbody>
+<tr><td><b>Desconexión</b></td><td>En un máximo de 17 s; <b>callada los primeros 60 s</b> y tras una pausa</td><td>Recorre el circuito desde el paciente hasta el equipo</td></tr>
+<tr><td><b>Presión alta</b></td><td>Al llegar al límite, el T60 <b>corta el soplo</b> y entra menos volumen. Prioridad alta tras 3 ciclos seguidos</td><td>DOPE. Compara Ppico con Pplat</td></tr>
+<tr><td><b>VMe bajo</b></td><td>Volumen minuto espirado bajo el límite</td><td>Fuga, desconexión, obstrucción o poco esfuerzo en PSV</td></tr>
+<tr><td><b>VTe bajo</b></td><td>Aviso en un ciclo; prioridad media tras 3</td><td>Fuga de neumo, de mascarilla o límite de presión</td></tr>
+<tr><td><b>Obstrucción espiratoria</b></td><td>Presión mantenida 5 cmH₂O sobre la PEEP</td><td>Filtro, circuito y membrana de la válvula. Balón si persiste</td></tr>
+<tr><td><b>Apnea</b></td><td>Sin respiraciones durante el tiempo programado</td><td>Estimula y ventila. Reconsidera si la VMNI es suficiente</td></tr>
+<tr><td><b>O₂ bajo</b></td><td>Suministro por debajo de 2,8 bar</td><td>Botella cerrada, vacía o manguera suelta</td></tr>
+<tr><td><b>Batería</b></td><td>Trabaja con batería interna o queda poca</td><td>Enchufa o cambia la batería extraíble</td></tr></tbody></table>
+<div class="warn"><p><b>Ventana ciega:</b> varias alarmas están inhibidas durante el primer minuto de ventilación y 30 s después de una pausa. En ese tiempo la alarma eres tú. No dejes de mirar tórax y capnografía.</p></div>
+<h3>Propuesta de límites para adulto en VCV</h3>
+<p class="mut">Criterio docente, no valores del fabricante ni protocolo del SUC. Valídalos con tu dirección médica.</p>
+<table class="stack"><thead><tr><th>Alarma</th><th>Regla</th><th>Ejemplo: VT 450, 15 rpm, Ppico 19, PEEP 5</th></tr></thead><tbody>
+<tr><td>Ppico máxima</td><td>10 por encima de la medida; normalmente 35 a 40</td><td>35</td></tr>
+<tr><td>Ppico mínima</td><td>A medio camino entre PEEP y Ppico</td><td>12</td></tr>
+<tr><td>VTe mínimo y máximo</td><td>70 % y 140 % del VT</td><td>315 y 630 ml</td></tr>
+<tr><td>VMe mínimo y máximo</td><td>70 % y 150 % del previsto (6,75)</td><td>4,7 y 10 l/min</td></tr>
+<tr><td>Pplat máxima</td><td>30</td><td>30 cmH₂O</td></tr>
+<tr><td>Frecuencia máxima</td><td>Unas 10 a 15 por encima</td><td>30 rpm</td></tr></tbody></table>
+<p><b>Auto alarmas</b> calcula los límites a partir de lo que mide en ese momento. Si el paciente ya está mal ventilado, dará por buenos valores malos. Úsala con el paciente estable y revisa el resultado.</p>
+</div></section>
+
+<section id="v-vmni" class="view band" hidden><div class="in">
+<h2>VMNI: elegir bien al paciente vale más que el ajuste</h2>
+<p class="lead">Funciona si el paciente está despierto, protege su vía aérea y mejora pronto. Si no, solo retrasa la intubación.</p>
+<h3>¿A quién sí?</h3>
+<table class="stack"><thead><tr><th>Situación</th><th>Qué dice la guía ERS/ATS 2017</th></tr></thead><tbody>
+<tr><td><b>EPOC con acidosis hipercápnica</b></td><td>Recomendación fuerte a favor de dos niveles con pH ≤ 7,35. Sin gasometría, orientan la frecuencia &gt; 20-24 rpm, el trabajo respiratorio y la EtCO₂</td></tr>
+<tr><td><b>EAP cardiogénico</b></td><td>Recomendación fuerte a favor de CPAP o dos niveles; también se sugiere en prehospitalaria. <b>No se aplica a shock cardiogénico ni a síndrome coronario agudo</b></td></tr>
+<tr><td><b>Trauma torácico</b></td><td>Sugerencia a favor: prueba cautelosa con dolor controlado e hipoxemia no grave</td></tr>
+<tr><td><b>Neumonía, SDRA precoz</b></td><td>Sin recomendación. Prueba muy vigilada en casos seleccionados; el riesgo es intubar tarde</td></tr>
+<tr><td><b>Asma grave</b></td><td>Sin recomendación. No debe retrasar el tratamiento ni la intubación</td></tr></tbody></table>
+<div class="warn"><p><b>No la uses si hay:</b> parada o apnea, vía aérea no protegida, vómitos activos, shock, neumotórax sin drenar, trauma o quemadura facial que impida el sellado, u obstrucción de vía aérea alta. El coma es contraindicación; la somnolencia por CO₂ en EPOC es la excepción discutible, con vigilancia continua y todo listo para intubar.</p></div>
+<h3>CPAP o PSV/NIV</h3>
+<p><b>CPAP</b> ofrece una sola presión: abre alvéolos y ayuda al ventrículo izquierdo, pero no empuja el aire. <b>PSV/NIV</b> añade ayuda en cada inspiración y descarga los músculos. Si hay hipercapnia o fatiga, necesitas PSV.</p>
+<div class="warn"><p><b>Cuidado con la suma.</b> En el T60, la presión de soporte (PSV) va <b>por encima</b> de la PEEP. PEEP 5 + PSV 10 equivale a una IPAP de 15. En otros equipos programas la IPAP total.</p></div>
+<p>Puedes ensayarlo en el <a href="#simulador">simulador</a>, en los modos CPAP/NIV y PSV/NIV.</p>
+<h3>Ponerla, paso a paso</h3>
+<ol><li>Paciente sentado a 45° o más. Explícale qué va a notar y pacta una señal para parar.</li>
+<li>Elige talla de mascarilla: del puente nasal a debajo del labio, sin invadir los ojos.</li>
+<li>Circuito probado. Modo <b>PSV/NIV</b> o <b>CPAP</b>, FiO₂ y alarmas puestas.</li>
+<li>Empieza bajo: <b>PEEP 5 y PSV 5 a 8</b>, o CPAP 5.</li>
+<li>Arranca y sujeta la mascarilla <b>con la mano</b> uno o dos minutos. Fija los arneses cuando se acople.</li>
+<li>Sube cada pocos minutos: PSV de 2 en 2 hasta un VTe de 6 a 8 ml/kg y menos trabajo respiratorio; PEEP de 1-2 en 1-2 según SpO₂.</li>
+<li>Intenta no pasar de 20-25 cmH₂O en total: aumenta la fuga y mete aire en el estómago.</li></ol>
+<h3>Particularidades del T60 en VMNI</h3>
+<ul><li>La PSV está limitada a <b>25 cmH₂O</b>. Para la PEEP, el manual cita 15 en la tabla técnica y 20 en otro apartado: míralo en tu equipo.</li>
+<li>El <b>trigger espiratorio</b> arranca al 50 % del flujo pico. Subirlo corta antes el soplo, útil en EPOC; bajarlo lo alarga.</li>
+<li><b>TImáx</b> evita que una fuga alargue la inspiración. Entre 1 y 1,2 s es un punto de partida razonable.</li>
+<li>Las alarmas de VTi quedan desactivadas. Vigila VTe, fuga y VMe.</li>
+<li>No uses <b>VT Target</b> con VMNI: con fugas, el volumen medido no es el que recibe el paciente.</li>
+<li>La tecla 100 % O₂ de la pantalla de inicio lanza por defecto una <b>preoxigenación en VMNI</b>.</li></ul>
+<h3>¿Está funcionando? Decide pronto</h3>
+<table class="stack"><thead><tr><th>A los 5 min</th><th>A los 15-20 min</th></tr></thead><tbody>
+<tr><td data-l="A los 5 min">¿Tolera, está sincronizado, la fuga es pequeña?</td><td data-l="A los 15-20">¿Bajan frecuencia respiratoria y cardíaca, mejora la conciencia, sube la SpO₂?</td></tr></tbody></table>
+<div class="warn"><p><b>Fracaso:</b> baja la conciencia, sigue agotado, SpO₂ que no remonta, hipotensión, vómito o intolerancia. No subas presiones indefinidamente: retira, ventila con balón y prepara la vía aérea que tu protocolo te permita mientras el técnico avisa.</p></div>
+<h3>Asincronías que verás más</h3>
+<table class="stack"><thead><tr><th>Ves</th><th>Causa probable</th><th>Haz</th></tr></thead><tbody>
+<tr><td>Dispara solo, muy rápido</td><td>Fuga o trigger demasiado sensible</td><td>Recoloca la mascarilla; sube el trigger 1 l/min</td></tr>
+<tr><td>Hace esfuerzo y no dispara</td><td>Auto-PEEP en EPOC o trigger duro</td><td>Sube un poco la PEEP, baja PSV o trigger</td></tr>
+<tr><td>Sopla y el paciente quiere sacar</td><td>Ciclado tardío por fuga</td><td>Corrige fuga; sube trigger espiratorio o baja TImáx</td></tr></tbody></table>
+</div></section>
+
+<section id="v-patologias" class="view band" hidden><div class="in">
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}.seg button{background:none;border:1.5px solid var(--btn);color:var(--btn);border-radius:8px;padding:8px 16px;cursor:pointer}.seg [aria-pressed=true]{background:var(--btn);color:var(--btnk)}
+.pt{border-top:2px solid var(--ink);padding:18px 0 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px 36px}.pt h3{margin:0 0 4px}.pt p{margin:0 0 10px}
+.ps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;align-self:start}.ps div{background:var(--sky);padding:8px 10px;font-size:14px;line-height:1.25}.ps b{display:block;font:700 21px/1.15 "Barlow Semi Condensed",Barlow,sans-serif}
+@media(max-width:760px){.pt{grid-template-columns:1fr}}
+</style>
+<h2>Ajustes de partida por patología</h2>
+<p class="lead">Son puntos de partida para un adulto. El paciente manda a partir del primer minuto.</p>
+<p class="mut">Los objetivos de SpO₂, CO₂ y presiones se apoyan en las guías citadas en <a href="#chuleta">Chuleta</a>. Las cifras iniciales de frecuencia, PEEP y soporte son práctica habitual y deben pasar por tu dirección médica.</p>
+<div class="seg" id="seg"></div><div id="pts"></div>
+</div></section>
+
+<section id="v-casos" class="view band" hidden><div class="in">
+<style>
+.q{border-top:2px solid var(--ink);padding:18px 0;max-width:820px}.q p{margin-bottom:10px}.q .ops{display:grid;gap:8px}
+.q button{text-align:start;background:none;border:1.5px solid var(--line);border-radius:8px;padding:11px 14px;font-weight:500;cursor:pointer;line-height:1.35}
+.q button:disabled{cursor:default;opacity:1;color:inherit}.q .g{background:light-dark(#d4efe7,#134338);border-color:var(--ok)}.q .r{background:light-dark(#fde6e1,#43201a);border-color:var(--red)}
+.q .fb{margin:10px 0 0;font-weight:500}.case{margin-bottom:40px}
+</style>
+<h2>Nueve casos para decidir, no para memorizar</h2>
+<p class="lead">Contesta antes de mirar. Si fallas, vuelve al simulador y reproduce la situación.</p><div id="cases"></div>
+</div></section>
+
+<section id="v-examen" class="view band" hidden><div class="in"><h2>Examen final: 20 preguntas</h2>
+<p class="lead">Objetivo: 18 o más, dos días distintos. <span id="score"></span></p><div id="exam"></div>
+<button class="b" id="again">Empezar de nuevo</button></div></section>
+
+<section id="v-practica" class="view band" hidden><div class="in">
+<style>.ck{list-style:none;padding:0}.ck label{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.ck input{flex:none;width:24px;height:24px;min-height:0;margin:1px 0 0;accent-color:#0b6b57}</style>
+<h2>De saberlo a hacerlo</h2>
+<div class="warn"><p><b>Este curso no te hace autónomo por sí solo.</b> Te da el razonamiento. La seguridad sale de repetirlo con tu equipo, un pulmón de prueba y alguien con experiencia que te corrija. La indicación de VMNI, intubación y sedación depende además de los protocolos del SUC y del respaldo médico que corresponda a tu unidad.</p></div>
+<h3>Plan de cuatro semanas</h3>
+<table class="stack"><thead><tr><th>Semana</th><th>Estudia</th><th>Practica</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td>Fundamentos y equipo</td><td>Montaje y pruebas automáticas cada guardia</td></tr>
+<tr><td><b>2</b></td><td>VCV y alarmas</td><td>Pulmón de prueba, pausas y averías provocadas</td></tr>
+<tr><td><b>3</b></td><td>VMNI</td><td>Mascarilla en un compañero sano: nota tú mismo 5 de CPAP</td></tr>
+<tr><td><b>4</b></td><td>Patologías, casos y examen</td><td>Dos simulaciones completas cronometradas</td></tr></tbody></table>
+<h3>Lista de competencias</h3><p class="mut">Marca solo lo que hayas hecho tú, sin ayuda y sin mirar. Se guarda en este navegador.</p><ul class="ck" id="ck"></ul>
+</div></section>
+
+<section id="v-chuleta" class="view band" hidden><div class="in">
+<style>
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 36px;margin:10px 0 26px}.calc h3{margin:0 0 8px}.calc label{display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:center;gap:10px;margin-bottom:8px;font-weight:500}
+.calc input,.calc select{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px}.calc output{display:block;background:var(--sky);border-radius:8px;padding:12px 14px;font-weight:600;line-height:1.4}
+</style>
+<h2>Chuleta y calculadoras</h2>
+<div class="calc">
+<div><h3>Peso predicho y VT</h3><label>Sexo<select id="c-sex"><option value="50">Hombre</option><option value="45.5">Mujer</option></select></label><label>Talla (cm)<input id="c-h" type="number" inputmode="numeric" value="170" min="140" max="210"></label><output id="o-vt"></output></div>
+<div><h3>Autonomía de oxígeno</h3><label>Botella (litros de agua)<input id="c-l" type="number" inputmode="decimal" value="5"></label><label>Presión (bar)<input id="c-bar" type="number" inputmode="numeric" value="200"></label><label>FiO₂ (%)<input id="c-fi" type="number" inputmode="numeric" value="100"></label><label>Volumen minuto (l/min)<input id="c-vm" type="number" inputmode="decimal" value="7.5"></label><label>Fuga en VMNI (l/min)<input id="c-leak" type="number" inputmode="numeric" value="0"></label><output id="o-o2"></output></div>
+<div><h3>Mecánica pulmonar</h3><label>VT (ml)<input id="c-v" type="number" inputmode="numeric" value="500"></label><label>Ppico<input id="c-pk" type="number" inputmode="numeric" value="19"></label><label>Pplat<input id="c-pp" type="number" inputmode="numeric" value="15"></label><label>PEEP total<input id="c-pe" type="number" inputmode="numeric" value="5"></label><output id="o-m"></output></div>
+</div>
+<p class="mut sm">O₂ (l/min) = (VM + fuga + 5) × (FiO₂ − 21) ÷ 79. Es una estimación teórica; descuenta un 20 % de reserva. El manual cita 5 l/min de consumo propio en un apartado y 4 en otro: se usa el más prudente.</p>
+<h3>Los 60 segundos tras conectar</h3>
+<ol><li>Tórax: sube y es simétrico.</li><li>Capnografía: hay curva.</li><li>VTe parecido al VT.</li><li>Ppico razonable; pausa y Pplat &lt; 30.</li><li>Flujo espiratorio que vuelve a cero.</li><li>SpO₂ y tensión.</li><li>Alarmas ajustadas y sin nada en OFF por descuido.</li></ol>
+<h3>Objetivos rápidos</h3>
+<table class="stack"><thead><tr><th>Paciente</th><th>SpO₂</th><th>EtCO₂</th></tr></thead><tbody>
+<tr><td>General</td><td>94-98 %</td><td>35-45 mmHg</td></tr><tr><td>Riesgo de hipercapnia (EPOC)</td><td>88-92 %</td><td>No normalizar deprisa</td></tr><tr><td>TCE, ictus</td><td>94-98 %; nunca &lt; 90 %</td><td>35-45; evita &lt; 35</td></tr><tr><td>Post-PCR</td><td>100 % O₂ hasta tener lectura fiable, luego 94-98 %</td><td>35-45</td></tr></tbody></table>
+<h3>Fuentes</h3>
+<ul class="sm">
+<li><a href="https://br.medicaldevice.airliquide.com/sites/alms_br/files/2022-09/yl068000-mu-monnal_t60-rev_10-2021-05-en-1.pdf">Manual de usuario del Monnal T60</a>, software v2.7.x, rev. 10, 2021 (Air Liquide)</li>
+<li><a href="https://medicaldevice.airliquide.com/sites/alms/files/2023-08/en-quick-guide-mt60.pdf">Guía rápida del Monnal T60</a> (Air Liquide)</li>
+<li><a href="https://member.thoracic.org/statements/resources/cc/niv-guidelines.pdf">Guía ERS/ATS de VMNI en insuficiencia respiratoria aguda</a>, 2017</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7652057">Ventilación mecánica en asma y EPOC</a>, revisión, Intensive Care Med 2020</li>
+<li><a href="https://aci.health.nsw.gov.au/networks/eci/clinical/tools/respiratory/asthma/the-crashing-patient-life-threatening-asthma/ventilation-in-the-crashing-asthmatic">Ventilación en el asma con riesgo vital</a>, ACI, Nueva Gales del Sur</li>
+<li><a href="https://www.pubmed.gov/38669620/">Insuficiencia respiratoria en el shock hemorrágico</a>, Ann Am Thorac Soc 2024</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7655906">Consenso ESICM de ventilación en daño cerebral agudo</a>, 2020</li>
+<li><a href="https://acepnow.com/article/brain-trauma-guidelines-for-emergency-medicine">Resumen de la guía prehospitalaria de TCE, 3.ª ed.</a>, Brain Trauma Foundation 2023</li>
+<li><a href="https://www.resus.org.uk/node/36441">Cuidados posresucitación 2025</a>, Resuscitation Council UK, basada en ERC/ESICM 2025</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12040422">Comparación de las guías de SDRA ESICM 2023 y ATS 2024</a></li>
+<li><a href="https://www.brit-thoracic.org.uk/quality-improvement/guidelines/emergency-oxygen">Guía BTS de oxígeno en emergencias</a>, 2017</li></ul>
+<p class="mut sm">Material formativo. No sustituye al manual del equipo ni a los protocolos del servicio, y no está validado por el SUC.</p>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), get=(k,d)=>{try{return JSON.parse(localStorage.getItem('t60-'+k))??d}catch{return d}}, put=(k,v)=>{try{localStorage.setItem('t60-'+k,JSON.stringify(v))}catch{}};
+const n1=x=>x.toFixed(1).replace('.',','), r0=Math.round;
+
+/* tablas apiladas en móvil */
+document.querySelectorAll('.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i].split(':')[0]))});
+
+/* navegación */
+const V=[['simulador','Simulador'],['fundamentos','Fundamentos'],['equipo','Equipo'],['vcv','Volumen control'],['alarmas','Alarmas'],['vmni','VMNI'],['patologias','Patologías'],['casos','Casos'],['examen','Examen'],['practica','Práctica'],['chuleta','Chuleta']];
+$('nav').innerHTML=V.map(v=>`<a href="#${v[0]}">${v[1]}</a>`).join('');
+let view='simulador';const seen=new Set(get('seen',[]));
+function route(first){const h=location.hash.slice(1);view=V.some(v=>v[0]===h)?h:'simulador';
+ V.forEach(v=>$('v-'+v[0]).hidden=v[0]!==view);
+ document.querySelectorAll('#nav a').forEach(a=>{const on=a.hash==='#'+view;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)$('nav').scrollLeft=a.offsetLeft-$('nav').offsetLeft-60});
+ seen.add(view);put('seen',[...seen]);$('prog').textContent=`Has abierto ${seen.size} de ${V.length} secciones.`;
+ if(first!==true)scrollTo(0,document.querySelector('header').offsetHeight);if(view==='simulador')size()}
+addEventListener('hashchange',route);
+
+/* ===== simulador: datos ===== */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lag=(x,y,ds,t)=>y+(x-y)*Math.exp(-ds/t),IE=[1,1.5,2,2.5,3,4,5,6];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* VCV. C en ml/cmH2O para 66 kg; R en cmH2O/l/s; sh cortocircuito; k mmHg perdidos por cmH2O de presión alveolar media */
+const PV={coma:{n:'Coma, pulmón sano',C:55,Ri:10,Re:10,sh:.06,rec:.03,a:.05,co:44,sp:95,tas:120,fc:84,k:1.3,gr:3,obj:[94,98],ec:[35,45]},
+tce:{n:'TCE grave',C:55,Ri:10,Re:10,sh:.06,rec:.03,a:.05,co:41,sp:96,tas:132,fc:78,k:1.7,gr:3,obj:[94,98],ec:[35,45]},
+epoc:{n:'EPOC intubada',C:70,Ri:18,Re:38,sh:.14,rec:.02,a:.3,co:70,sp:88,tas:134,fc:104,k:1.7,gr:10,obj:[88,92],ec:[45,65]},
+asma:{n:'Asma grave intubada',C:52,Ri:34,Re:75,sh:.1,rec:.01,a:.3,co:66,sp:91,tas:126,fc:126,k:2.9,gr:10,obj:[94,98],ec:[45,80]},
+sdra:{n:'SDRA o neumonía grave',C:27,Ri:12,Re:12,sh:.36,rec:.06,a:.3,co:47,sp:87,tas:116,fc:112,k:1.5,gr:8,obj:[94,98],ec:[35,55]},
+shock:{n:'Shock hemorrágico',C:52,Ri:10,Re:10,sh:.08,rec:.03,a:.15,co:37,sp:94,tas:92,fc:128,k:3.6,gr:6,obj:[94,98],ec:[30,45]},
+pcr:{n:'Post-PCR',C:45,Ri:12,Re:12,sh:.16,rec:.04,a:.15,co:50,sp:93,tas:106,fc:102,k:2,gr:5,obj:[94,98],ec:[35,45]}};
+/* VMNI: mujer de 160 cm; E gravedad 0-1 */
+const PN={eap:{n:'EAP',C:58,Ri:11,Re:11,rb:16,rk:18,E:1,co:41,cs:40,fg:.3,sp:82,tas:172,k:1,obj:[94,98]},
+epoc:{n:'EPOC agudizada',C:62,Ri:14,Re:45,rb:17,rk:12,E:.7,co:68,cs:52,fg:.4,sp:81,tas:150,k:.9,obj:[88,92]},
+neu:{n:'Neumonía grave',C:47,Ri:11,Re:11,rb:16,rk:19,E:.95,co:37,cs:40,fg:.35,sp:83,tas:122,k:1.7,obj:[94,98]},
+sana:{n:'Voluntaria sana',C:80,Ri:5,Re:5,rb:11,rk:20,E:0,co:40,cs:40,fg:0,sp:98,tas:122,k:.6,obj:[94,98]}};
+const FV={no:'Ninguno',disc:'Desconexión',obs:'Tubo mordido o acodado',leak:'Fuga del neumo',tub:'Tubo desplazado',ptx:'Neumotórax a tensión',luc:'Lucha con el ventilador',gc:'Caída del gasto cardíaco'};
+const FN={no:'Ninguno',leak:'Fuga de mascarilla',off:'Mascarilla suelta',fat:'Agotamiento muscular',ptx:'Neumotórax'};
+const DEF={mode:'VCV',pv:'coma',pn:'eap',VT:480,f:15,np:5,ie:2,tp:0,fi:60,ps:8,te:50,tm:1.2,tr:3,aV:0,aM:3,aP:45,aF:35,bl:5};
+const G=Object.assign({},DEF,get('s3',{}));
+const fi=['fi','FiO₂ %',21,100,5],LIM=[['aV','VTe mín.',0,600,10],['aM','VMe mín.',0,12,.5],['aP','Ppico máx.',10,80,5],['aF','f máx.',20,60,5]];
+const SETS={VCV:[['VT','VT ml',100,900,10],['f','f c/min',4,40,1],['np','PEEP',0,20,1],['ie','I:E',0,7,1],['tp','Tplat %',0,60,10],fi],CPAP:[fi,['np','CPAP',2,15,1]],PSV:[fi,['np','PEEP',0,15,1],['ps','PSV',5,25,1],['tr','Trig. I',1,10,1],['te','Trig. E %',10,90,5],['tm','TImáx s',.5,3,.1]]};
+const QV=[['VTe','VTe ml'],['VTi','VTi ml'],['VMe','VMe l/m'],['TI','TI/Ttot %'],['Ppico','Ppico'],['Pplat','Pplat'],['PEEP','PEEP tot.'],['f','f c/min']];
+const QN=[['VTe','VTe ml'],['Fuga','Fuga %'],['f','f c/min'],['TI','TI/Ttot %'],['VTi','VTi ml'],['VMe','VMe l/m'],['Ppico','Ppico'],['Fi','FiO₂ %']];
+const QP=[['sp','SpO₂ %'],['ta','TA'],['fc','FC'],['et','EtCO₂'],['o2','O₂']];
+const N3=600,buf=[new Float32Array(N3),new Float32Array(N3),new Float32Array(N3)];
+let fault='no',hid=false,B={},Z={t:0},K={},R={},A={},esc=null,cur='VTe',tab='act',vel=1,snd=false,muteT=-1,streak=0,ac=null,lastBeep=0;
+const nv=()=>G.mode!=='VCV',P=()=>nv()?PN[G.pn]:PV[G.pv],FF=()=>nv()?FN:FV;
+const kgp=()=>nv()?52.4:(B.sx==='h'?50:45.5)+.91*(B.h-152.4);
+const mmss=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+const log=(x,r)=>{R.ev.push([B.t,x,r?1:0]);if(R.ev.length>400)R.ev.shift();R.d=1};
+
+/* ===== paciente ===== */
+function birth(o={}){const p=P(),ps=!nv();fault='no';hid=false;muteT=-1;A={};
+ const sx=o.sx||(Math.random()<.5?'h':'m'),h=o.h||(sx==='h'?164:149)+2*Math.floor(Math.random()*12);
+ B={t:0,sx:ps?sx:'m',h:ps?h:160,kg:0,co:o.co??p.co,sp:p.sp,pa:p.sp>93?95:60,tas:p.tas+(o.vol||0),fc:p.fc||110,vol:o.vol||0,px:0,dm:0,der:0,E:p.E||0,fg:p.fg||0,d:G.pn==='sana'?.15:.9,pinh:-1,bar:200,dr:{nit:0,bro:0,sed:0,flu:0,nor:0},fx:{nit:0,bro:0,sed:0,flu:0,nor:0},chk:false,end:0,arr:0,bag:false,ma:8};
+ B.kg=o.kg||Math.round((B.h/100)**2*[21,24,29,36,42][Math.floor(Math.random()*5)]);
+ R={ev:[],t:0,sp:0,ta:0,et:0,pm:0,pl:0,pt:0,off:0,op:0,fx:0,solved:[],ft:null,vtb:0};
+ Z={t:Z.t||0,V:G.np*Cn()/1000,ph:ps?'e':0,ti:ps?9:0,ts:9,st:'e',pr:0,pk:0,ex:0,tb:0,mp:0,vi:0,ve:0,va:0,hold:0,ri:0,re:0,sk:0,open:0,cut:0,cn:0,te:0,c2:0,ee:G.np,ei:G.np,tiN:0,phN:0,acc:0};
+ K=ps?{vte:0,vti:0,va:G.VT,f:G.f,ti:.33,pk:0,pl:null,pt:null,plA:0}:{vt:350,f:30,ti:.4,pk:G.np,to:0,va:350,vte:300,vti:350};
+ run(ps?12:24);if(ps&&o.pre){for(let i=0;i<o.pre;i++){run(10);slow(10,true)}B.t=0}
+ R.ev=[];log(nv()?`${p.n}: inicio en ${G.mode}`:`${p.n}, ${B.sx==='h'?'hombre':'mujer'} de ${B.h} cm: inicio en VCV`);lock()}
+const Cn=()=>nv()?PN[G.pn].C*(1.25-.5*(B.E??PN[G.pn].E)):PV[G.pv].C*kgp()/66;
+function setF(f,quiet){fault=f;Z.cut=0;R.ft=f==='no'?null:B.t;if(f==='fat')B.fg=Math.max(B.fg,.86);if(f==='ptx')B.px=Math.max(B.px,.3);if(f!=='no'&&!quiet)log('Problema: '+FF()[f],1);else if(f!=='no')log('Aparece un problema',1)}
+/* mecánica de la VMNI */
+const totp=()=>G.np+(G.mode==='PSV'?G.ps:0),leakf=()=>!nv()?0:fault==='off'?.85:clamp((fault==='leak'?.48:.16)+Math.max(0,totp()-15)*.012,0,.7),effp=()=>1-Math.max(0,leakf()-.3)*1.2;
+function mech(){const p=PN[G.pn],bro=1-.3*Math.min(1,B.fx.bro/2);return{p,C:Cn()*(1-.5*(fault==='ptx'?1:0))/1000,Ri:p.Ri*bro,Re:p.Re*bro,RR:clamp(p.rb+p.rk*B.d+(B.fg>.6?5:0)-(B.fg>.93?14:0),8,46),Pm:(4+17*B.d)*(1-.62*clamp((B.fg-.4)/.55,0,1))}}
+function mv(){const p=PV[G.pv],bro=1-.35*Math.min(1,B.fx.bro/2);let Ri=p.Ri,Re=p.Re;if(Re>30){Ri*=bro;Re*=bro}if(fault==='obs'){Ri+=75;Re+=25}return{C:Cn()*(1-.75*B.px)/1000,Ri,Re}}
+
+/* ===== motor: ecuación de movimiento, paso de 5 ms ===== */
+function put3(p,f,c){const i=Math.floor((Z.t%12)*50);buf[0][i]=Math.max(0,p);buf[1][i]=f;buf[2][i]=c}
+function capno(ex,te,h){const ok=(nv()?K.vt:K.va)>.75*2.2*kgp()&&!['disc','tub','off'].includes(fault)&&!Z.open&&!B.bag;const sl=P().Re>30?.6*(1-.3*Math.min(1,B.fx.bro/2)):.07;const y=ex&&ok&&te>.15?etv()*(1-Math.exp(-(te-.15)/sl))*(1+.02*te):0;Z.c2=y>Z.c2?y:Z.c2*Math.exp(-h/.05);return Z.c2}
+function run(sec){if(!sec||B.arr||B.bag)return;Z.acc+=sec;const h=.005;nv()?runN(h):runV(h)}
+function runV(h){let c=mv();while(Z.acc>=h){Z.acc-=h;Z.t+=h;Z.ti+=h;
+ const T=60/G.f*(fault==='luc'?.68:1),Ti=T/(1+IE[G.ie]),tf=Ti*(1-G.tp/100),fl=G.VT/1000/tf,el=Z.V/c.C,off=fault==='disc'||Z.open>0,tub=fault==='tub';let paw=0,q=0,qa=0;
+ const luc=fault==='luc'?(Math.sin(Z.t*3.7)+.35)*Math.max(.15,Math.sin(Z.t*1.3+1))*22:0;
+ if(Z.hold>0){Z.hold-=h;Z.ti-=h;paw=off?0:tub?2:el+luc;if(Z.hold<=0){Z.hold=0;B.pinh=B.t+30;const bad=off||tub;if(Z.hk==='i'){K.pl=bad?0:el;K.plA=B.t;R.pl++;R.pm=Math.max(R.pm,K.pl);log('Pausa inspiratoria: Pplat '+r0(K.pl));Z.ph='e';Z.te=0}else{K.pt=bad?0:el;R.pt++;log('Pausa espiratoria: PEEP total '+n1(K.pt));Z.ti=T}}}
+ else if(Z.ph==='i'){const go=Z.ti<tf;q=go?fl:0;
+  if(off){paw=go?1:0;qa=-el/c.Re}else if(tub){paw=go?7+9*Z.ti/tf:5;qa=-el/c.Re}
+  else{qa=q*(fault==='leak'?.58:1);paw=el+c.Ri*qa+luc}
+  Z.pk=Math.max(Z.pk,paw);Z.vi+=q*h;Z.tiN+=h;
+  if(paw>=G.aP){Z.ph='e';Z.te=0;Z.cut++;Z.cn=1;Z.ei=el}
+  else if(Z.ti>=Ti){Z.ei=el;if(Ti-tf>.3&&!off&&!tub){K.pl=el;K.plA=B.t;R.pm=Math.max(R.pm,el)}if(Z.ri){Z.ri=0;Z.hold=2.5;Z.hk='i'}else{Z.ph='e';Z.te=0}}}
+ else{Z.te+=h;
+  if(off){qa=-el/c.Re;paw=0}else if(tub){qa=-el/c.Re;paw=G.np*.6;q=Z.te<.4?-G.VT/1000*.3/.4:0}
+  else{qa=el>G.np?-(el-G.np)/c.Re:(G.np-el)/c.Ri;q=qa;paw=G.np+(fault==='luc'?luc*.4:0)}
+  if(q<0)Z.ve-=q*h;if(qa<0&&!off&&!tub)Z.va-=qa*h;
+  if(Z.ti>=T){if(Z.re){Z.re=0;Z.hold=2.5;Z.hk='e'}else{
+   K.vte=Z.ve*1000*(1+.02*Math.sin(Z.t*7));K.vti=Z.vi*1000;K.va=off||tub?0:Z.va*1000;K.pk=Z.pk;K.f=60/T;K.ti=Z.tiN/T;Z.ee=off?0:el;if(!Z.cn)Z.cut=0;Z.cn=0;Z.ti=0;Z.tiN=0;Z.pk=0;Z.vi=Z.ve=Z.va=0;Z.ph='i';c=mv()}}}
+ Z.V=Math.max(0,Z.V+qa*h);if(Z.open>0)Z.open=Math.max(0,Z.open-h);
+ put3(paw,q*60,capno(Z.ph==='e'&&!Z.hold,Z.te,h))}}
+function runN(h){const lf=leakf(),ef=effp(),psv=G.mode==='PSV',res=Math.max(0,lf-.25)*14,b7=.7*lf,a7=(1-b7)/(1-lf)-1;let q0=mech();
+ while(Z.acc>=h){Z.acc-=h;Z.t+=h;const T=60/q0.RR,tin=Math.min(1.1,.47*T),pe=G.np*ef;Z.phN+=h;if(Z.phN>=T){Z.phN-=T;q0=mech()}
+  const pm=Z.phN<tin?q0.Pm*Math.sin(Math.PI*Z.phN/tin):0,el=Z.V/q0.C;let paw=pe,q;
+  if(psv&&Z.st==='i'){Z.pr=Math.min(G.ps*ef,Z.pr+100*h);paw=pe+Z.pr}
+  const dp=paw+pm-el,Rr=dp>0?q0.Ri:q0.Re;
+  if(dp<0&&pm===0&&Z.st!=='i'&&G.pn==='epoc'&&el>pe+1)q=-(el-.35*pe)/Rr;else if(psv)q=dp/Rr;else{q=dp/(Rr+1.8);paw=pe-1.8*q}
+  Z.V+=q*h;Z.ts+=h;Z.tb+=h;if(q<0){Z.ex-=q*h;Z.te+=h}else Z.te=0;Z.mp=Math.max(Z.mp,paw);if(psv?Z.st==='i':q>0)Z.ti+=h;
+  const fm=q*60+res;let nb=false;
+  if(psv){if(Z.st==='e'){if(Z.ts>.3&&fm>G.tr){Z.st='i';Z.ts=0;Z.pr=0;Z.pk=0;nb=true}}else{const v=q*60+res*3;Z.pk=Math.max(Z.pk,v);if((Z.ts>.2&&v<G.te/100*Z.pk)||Z.ts>=G.tm||paw>=G.aP){K.to+=((Z.ts>=G.tm?1:0)-K.to)*.3;if(paw>=G.aP){Z.cut++;Z.cn=1}Z.st='e';Z.ts=0}}}
+  else{if(Z.st!=='i'&&q>.04&&Z.ts>.3){Z.st='i';Z.ts=0;nb=true}else if(Z.st==='i'&&q<-.04){Z.st='e';Z.ts=0}}
+  if(nb&&Z.sk){Z.sk=0;Z.tb=Z.ex=Z.ti=Z.mp=0}else if(nb&&Z.tb>.3){const w=.3;K.vt+=(Z.ex*1000-K.vt)*w;K.f+=(60/Z.tb-K.f)*w;K.ti+=(Z.ti/Z.tb-K.ti)*w;K.pk+=(Z.mp-K.pk)*w;if(!Z.cn)Z.cut=0;Z.cn=0;Z.tb=Z.ex=Z.ti=Z.mp=0}
+  put3(paw,q>0?q*60*(1+Math.min(a7,.6)):q*60*(1-b7),capno(q<0,Z.te,h))}
+ K.vte=K.vt*(1-b7);K.vti=K.vte/(1-lf)}
+
+/* ===== evolución del paciente (ds en segundos de paciente) ===== */
+const vme=()=>K.vte*K.f/1000,o2l=()=>(vme()+(nv()?Math.max(0,K.vti-K.vte)*K.f/1000:0)+5)*(G.fi-21)/79;
+const fio=()=>B.bar<=0?21:G.fi;
+function etv(){const p=P();return Math.max(6,(B.co-(p.gr??4)-(nv()?leakf()*12:0))*clamp(.35+.65*B.tas/88,.25,1))}
+const etOk=()=>(nv()?K.vt:K.va)>.75*2.2*kgp()&&!['disc','tub','off'].includes(fault)&&!Z.open;
+const hill=x=>1/(1+Math.pow(26.8/Math.max(12,x),2.7));
+function slow(ds,pre){if(!ds||B.arr||B.bag)return;B.t+=ds;B.bar=Math.max(0,B.bar-o2l()*ds/60/G.bl);
+ for(const k in B.fx)B.fx[k]=lag(B.fx[k],B.dr[k],ds,{nit:90,bro:240,sed:40,flu:120,nor:40}[k]);if(B.dr.sed)B.dr.sed*=Math.exp(-ds/900);
+ nv()?slowN(ds):slowV(ds);
+ if(!pre){const p=P();R.t+=ds;if(B.sp<p.obj[0]-4)R.sp+=ds;if(B.tas<90)R.ta+=ds;if(!G.aV)R.off+=ds;if(!nv()&&etOk()&&(etv()<p.ec[0]-1||etv()>p.ec[1]+1))R.et+=ds;alarms();if(esc)tickE(ds)}
+ if(!pre&&(B.tas<44||B.sp<36)){B.arr=1;log('Parada cardiorrespiratoria',1);say('Parada cardiorrespiratoria. Inicia RCP. Mira en Registro qué llevó hasta aquí y pulsa «Paciente nuevo».',false);lock();go('reg')}}
+function slowV(ds){const p=PV[G.pv],W=kgp();B.ma=lag(B.ma,fault==='disc'?0:Z.ee+(Z.ei-Z.ee)*.4,ds,8);
+ if(fault==='ptx')B.px=lag(B.px,1,ds,150);else B.px=lag(B.px,0,ds,15);B.der=lag(B.der,0,ds,240);
+ const VA=Math.max(0,(K.va-2.2*W)*(1-p.a)*K.f/1000),ven=VA>.8;
+ B.co=ven?clamp(lag(B.co,.863*3.1*W/VA,ds,300),14,140):Math.min(140,B.co+ds*.07);
+ B.pa=lag(B.pa,ven?Math.max(30,fio()/100*713-B.co/.8):28,ds,ven?25:70);
+ const sh=clamp(p.sh*(1-p.rec*(G.np-5))+.32*B.px+.12*B.der+(fault==='luc'?.05:0),.02,.65),Sa=Math.min(.99,hill(B.pa-(p.Re>30?12:6))+.000178*B.pa-.27*sh/(1-sh));B.sp=lag(B.sp,clamp(Sa*100,20,99),ds,14);
+ const tg=p.tas+B.vol-Math.max(0,B.ma-7)*p.k-58*B.px-(fault==='gc'?46:0)+9*B.fx.flu+11*B.fx.nor-9*Math.min(2,B.fx.sed)+(fault==='luc'?14:0)-(B.sp<65?(65-B.sp)*1.6:0)-(B.co>95?8:0);B.tas=lag(B.tas,tg,ds,22);
+ B.fc=lag(B.fc,B.sp<58?48:clamp(p.fc+(p.tas-B.tas)*.45+Math.max(0,93-B.sp)*.9+(fault==='luc'?16:0),40,175),ds,20);
+ const ei=Z.ei;R.pm=Math.max(R.pm,ei);if(fault==='no'&&ei>38)B.dm+=(ei-38)*ds;if(B.dm>2600&&fault==='no'){B.dm=0;setF('ptx',true);$('fault').value='x';hid=true;say('Algo ha cambiado tras varios minutos con presiones muy altas. Compara Ppico y Pplat.',false)}}
+function slowN(ds){const p=PN[G.pn],ef=effp(),pe=G.np*ef,ps=G.mode==='PSV'?G.ps*ef:0,q=mech(),id=G.pn;B.px=fault==='ptx'?1:0;
+ const Et=id==='eap'?1-.62*Math.min(1,pe/9)-.07*B.fx.nit:id==='neu'?.95-.17*Math.min(1,pe/9):id==='epoc'?.7-.15*Math.min(1,(pe+ps)/15)-.1*Math.min(2,B.fx.bro):0;B.E=lag(B.E,Math.max(.1*(id!=='sana'),Et),ds,Et<B.E?600:300);
+ const o2=id==='epoc'?clamp((B.sp-92)/7,0,1):0,a=.1+.35*B.E+.3*o2,VA=Math.max(.6,(K.vt-(id==='epoc'?185:120))*(1-a)*K.f/1000);B.co=clamp(lag(B.co,.863*(170+70*B.d)/VA,ds,id==='epoc'?800:420),24,125);
+ B.pa=fio()/100*713*(1-Math.max(0,leakf()-.4)*.5)-B.co/.8;const sh=(id==='epoc'?.1+.22*B.E:.5*B.E)+(fault==='ptx'?.12:0),Sa=Math.min(.99,hill(B.pa-(id==='epoc'?45:6))+.000178*B.pa-.27*sh/(1-sh));B.sp=clamp(lag(B.sp,Sa*100,ds,45),30,99);
+ const d=.15+.45*B.E+clamp((90-B.sp)/25,0,.5)+clamp((B.co-p.cs)/32,-.25,.55)-.015*ps-(id==='epoc'?.012*pe:0)-.1*o2;B.d=lag(B.d,clamp(d,.05,1.05),ds,150);
+ const ptp=q.Pm*.64*Math.min(1.1,.47*60/q.RR)*q.RR;B.fg=clamp(B.fg+(ptp>230?(ptp-230)/230/1500:-(230-ptp)/230/1500)*ds,0,1);
+ if(fault==='fat'&&!B.end){B.fg=clamp(B.fg+(ps<8?ds/3600:-ds/1300),0,1);if(ps>=8&&B.fg<.6)heal('Se ha recuperado con el soporte: respira más despacio y mueve más volumen. Sigue vigilando.')}
+ if(B.end){B.fg=1;B.sp=Math.min(B.sp,80)}
+ const mp=G.np*ef+ps*.4;B.tas=lag(B.tas,p.tas-(p.E-B.E)*45-Math.max(0,mp-3)*p.k-42*B.px-11*B.fx.nit+9*B.fx.flu,ds,25);B.fc=lag(B.fc,68+46*B.d+(B.tas<95?14:0),ds,20)}
+const dorm=()=>B.end||B.fg>.92||B.co>84||B.sp<70;
+
+/* ===== alarmas: retardos e inhibición como en el manual ===== */
+const ALS=[['desc','Paciente desconectado',()=>nv()?leakf()>.8:fault==='disc',14,3,1],['vme','VMe bajo',()=>G.aM&&vme()<G.aM,5,3,1],['pmax','Presión alta',()=>Z.cut>0||(nv()&&K.pk>G.aP),0,1,0],['o2','Suministro de O₂ bajo',()=>B.bar<=0,2,3,0],['vte','VTe bajo',()=>G.aV&&K.vte<G.aV,3,1,0],['co2','Apnea CO₂',()=>!etOk(),20,2,1],['f','Frecuencia alta',()=>K.f>G.aF,6,2,1]];
+function alarms(){const inh=B.t<60||B.t<B.pinh;let top=null;for(const[id,n,c,dl,pr,ih]of ALS){if(!c()){delete A[id];continue}const a=A[id]=A[id]||{s:B.t,on:0};if(ih&&inh){a.s=Math.max(a.s,B.t-dl+.01);continue}if(B.t-a.s<dl)continue;
+  a.p=id==='pmax'?(Z.cut>=3||nv()?3:1):id==='vte'?(B.t-a.s>14&&!inh?2:1):pr;if(!a.on){a.on=1;log('Alarma: '+n,1);A._new=1}if(!top||a.p>top.p)top={p:a.p,n}}
+ A._top=top}
+function beep(p){if(!ac)return;const pat=p===3?[0,.18,.36,.7,.88]:p===2?[0,.22,.44]:[0];for(const t of pat){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=p===3?880:p===2?660:520;o.connect(g).connect(ac.destination);const s=ac.currentTime+t;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.16,s+.02);g.gain.linearRampToValueAtTime(0,s+.13);o.start(s);o.stop(s+.15)}}
+
+/* ===== pantalla ===== */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0;
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);draw()}
+function draw(){if(!W)return;const L=36,w=W-L-8,y1=H*.4,y2=H*.76,pm=Math.max(K.pk||0,G.np),mx=pm>58?100:pm>38?60:40,fm=G.mode==='PSV'?120:80,cm=etOk()&&etv()>56?100:60;cx.clearRect(0,0,W,H);cx.font='13px Barlow,sans-serif';
+ const yp=p=>y1-6-(y1-28)*Math.min(p,mx)/mx,yf=q=>y1+20+(y2-y1-28)*(1-(clamp(q,-fm,fm)+fm)/(2*fm)),yc=c=>H-6-(H-y2-24)*Math.min(c,cm)/cm;
+ cx.strokeStyle='#38536e';cx.lineWidth=1;cx.fillStyle='#cfe3ee';cx.beginPath();for(const s of[4,8]){const x=L+w*s/12;cx.moveTo(x,22);cx.lineTo(x,H-6)}for(const y of[yp(0),yp(mx/2),yf(0),yc(0)]){cx.moveTo(L,y);cx.lineTo(W-8,y)}cx.stroke();
+ cx.setLineDash([5,5]);cx.strokeStyle='#ff8069';cx.beginPath();if(G.aP<=mx){cx.moveTo(L,yp(G.aP));cx.lineTo(W-8,yp(G.aP));cx.stroke()}cx.setLineDash([]);
+ cx.textAlign='left';cx.fillText('Presión (cmH₂O)',L,14);cx.fillText('Flujo (l/min)',L,y1+13);cx.fillText('CO₂ (mmHg)',L,y2+13);cx.textAlign='right';for(const[v,y]of[[mx,yp(mx)+5],[mx/2,yp(mx/2)+4],[0,yp(0)+3],[fm,yf(fm)+8],[0,yf(0)+4],[cm,yc(cm)+6]])cx.fillText(v,L-6,y);
+ const c=Z.t%12;cx.lineWidth=2;cx.lineJoin='round';for(const j of[0,1,2]){cx.strokeStyle=j===2?'#7fe0ff':'#ffd34d';cx.beginPath();let up=true;for(let i=0;i<=w;i++){const s=12*i/w;if(s>c&&s<c+.35){up=true;continue}const v=buf[j][Math.min(N3-1,Math.floor(s*50))],y=j===0?yp(v):j===1?yf(v):yc(v);up?cx.moveTo(L+i,y):cx.lineTo(L+i,y);up=false}cx.stroke()}}
+let last=0,ref=0,dr0=0;
+function loop(q){const dt=Math.min(.1,(q-last)/1000||0);last=q;if(view==='simulador'&&!document.hidden){run(dt);slow(dt*vel);if(q-ref>400){ref=q;ui()}if(!still||q-dr0>1000){dr0=q;draw()}}requestAnimationFrame(loop)}
+const tiles=(id,q)=>$(id).innerHTML=q.map(x=>`<button data-m="${x[0]}" aria-pressed="false">${x[1]}<b id="m-${x[0]}"></b></button>`).join('');
+const steps=(id,L)=>$(id).innerHTML=L.map(m=>`<div>${m[1]}<b id="s-${m[0]}"></b><span><button data-k="${m[0]}" data-d="-1" aria-label="Bajar ${m[1]}">−</button><button data-k="${m[0]}" data-d="1" aria-label="Subir ${m[1]}">+</button></span></div>`).join('');
+const fmt=k=>k==='ie'?'1:'+String(IE[G.ie]).replace('.',','):k==='tm'?n1(G.tm):(k==='aV'||k==='aM')&&!G[k]?'OFF':String(G[k]).replace('.',',');
+const html=(id,h)=>{const e=$(id);if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}};
+const o2min=()=>{const l=o2l();return l>0?B.bar*G.bl/l:Infinity};
+function ui(){for(const l of[...LIM,...SETS[G.mode]])$('s-'+l[0]).textContent=fmt(l[0]);$('tl').textContent=($('lim').hidden?'▸':'▾')+` Alarmas: VTe ${fmt('aV')}, VMe ${fmt('aM')}, Ppico ${G.aP}, f ${G.aF}`;
+ const dead=B.arr||B.bag,val=nv()?{VTe:r0(K.vte),Fuga:r0(leakf()*100),f:r0(K.f),TI:r0(K.ti*100),VTi:r0(K.vti),VMe:n1(vme()),Ppico:r0(K.pk),Fi:fio()}:{VTe:r0(K.vte),VTi:r0(K.vti),VMe:n1(vme()),TI:r0(K.ti*100),Ppico:r0(K.pk),Pplat:K.pl==null?'--':r0(K.pl),PEEP:K.pt==null?'--':n1(K.pt),f:r0(K.f)};
+ if(!dead)for(const k in val)$('m-'+k).textContent=val[k];
+ const top=dead?null:A._top,mut=B.t<muteT;$('bart').textContent=B.bag?'En pausa: balón al 100 %':B.arr?'Parada: inicia RCP':top?top.n+(top.p===3?' !!!':top.p===2?' !!':' !')+(mut?' (silenciada)':''):Z.open?'Desconectado, espirando':B.t<60?'Ventilando, alarmas en espera':'Ventilando';$('bar').className='bar'+(top?' p'+top.p:B.arr?' p3':'');
+ if(top&&snd&&!mut&&performance.now()-lastBeep>(top.p===3?3500:top.p===2?7000:14000)){lastBeep=performance.now();beep(top.p)}
+ const p=P(),e=etv(),ok=etOk(),om=o2min(),pv=[['sp',r0(B.sp),B.sp<p.obj[0]-3],['ta',r0(B.tas)+'/'+r0(B.tas*.6),B.tas<92],['fc',r0(B.fc),B.fc>135||B.fc<50],['et',ok?r0(e):'0',!ok||e<28||e>(p.ec?p.ec[1]+6:65)],['o2',G.fi===21||om===Infinity?r0(B.bar)+' bar':om>99?'>99 min':r0(om)+' min',om<15]];
+ for(const[k,t,bad]of pv){const x=$('m-'+k);x.textContent=t;x.parentNode.classList.toggle('bad',!!bad)}
+ const s=B.arr?'En parada':B.bag?'Con balón':nv()?(dorm()?'Somnolienta, no obedece':B.d>.8?'Angustiada, con tiraje intenso':B.d>.55?'Despierta, con esfuerzo':'Despierta y tranquila')+`. FR real ${r0(mech().RR)}`:fault==='luc'&&!hid?'Tose y se mueve':'Sedado, sin esfuerzo';
+ $('est').textContent=`${nv()?'Mujer, 160 cm':(B.sx==='h'?'Hombre, ':'Mujer, ')+B.h+' cm, '+B.kg+' kg reales'}. ${s}. Tiempo ${mmss(B.t)}.`;
+ if(!dead)html('notes',(nv()?notesN():notesV()).map(x=>`<li>${x}</li>`).join(''));$('chk').hidden=nv()||B.chk;
+ if(tab==='pis')explain();if(tab==='far')farm();if(tab==='reg'&&(R.d||R.t-(R.ls||0)>5))summary();
+ document.querySelectorAll('#mon button,#pac button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===cur&&tab==='pis'))}
+/* ===== pistas ===== */
+function notesV(){const N=[],p=PV[G.pv],W=kgp(),x=G.VT/W,Et=etv(),h=hid;
+ if(!B.chk)N.push(`${B.sx==='h'?'Hombre':'Mujer'} de ${B.h} cm. <b>Calcula su peso predicho y ajusta el VT</b> antes de comprobarlo. Los ${B.kg} kg reales no cuentan.`);
+ else N.push(`Peso predicho ${n1(W)} kg: pones <b>${n1(x)} ml/kg</b>. ${x>8.2?'Es demasiado: entre 6 y 8 serían '+r0(W*6)+'-'+r0(W*8)+' ml.':x<5.7?'Es bajo. Puede tener sentido en SDRA; vigila la CO₂.':'Está en rango.'}`);
+ if(Z.cut>0)N.push('<b>Llegas al límite de Ppico y el ventilador corta el soplo.</b> No recibe el volumen que pides. Busca la causa; subir el límite sin más no la arregla.');
+ if(!G.aV)N.push(`VTe mínimo en OFF. Prueba con ${r0(G.VT*.07)*10}, el 70 % del VT.`);
+ if(K.pl==null)N.push('Todavía no conoces la Pplat: <b>haz una pausa inspiratoria</b>.');else{const vieja=R.chg>K.plA;N.push(`Pplat medida: <b>${r0(K.pl)}</b>. ${vieja?'<b>Es antigua:</b> has cambiado ajustes desde entonces. Vuelve a medir.':K.pl>=(p.Re>30?28:30)?'Demasiado alta: baja el VT.':'Aceptable.'}`);if(!vieja&&K.pk-K.pl>9&&!h)N.push('Ppico y Pplat muy separadas: <b>problema de resistencia</b>.')}
+ if(!h&&Z.ee-G.np>2.5&&!['disc','tub'].includes(fault))N.push(`El flujo no vuelve a cero: <b>atrapa aire</b>. ${K.pt==null?'Mídelo con una pausa espiratoria.':'Baja la frecuencia y alarga la I:E.'}`);
+ if(!etOk())N.push('<b>No hay curva de CO₂.</b> Mira tubo y circuito ya, no esperes a la SpO₂.');else if(Et>p.ec[1]+2)N.push(p.Re>30?'EtCO₂ alta: en un obstructivo se tolera si la tensión y la Pplat están bien.':'EtCO₂ alta: sube la frecuencia.');else if(Et<p.ec[0]-1)N.push(B.tas<90?'<b>EtCO₂ baja con hipotensión:</b> piensa en bajo gasto, no en hiperventilación.':'EtCO₂ baja: hiperventilas. Baja la frecuencia.');
+ if(B.tas<92)N.push('<b>Hipotensión.</b> ¿Aire atrapado, PEEP alta, neumotórax o falta de volumen?');
+ if(B.sp<p.obj[0])N.push(`SpO₂ bajo objetivo (${p.obj.join('-')} %). Descarta causa mecánica; después FiO₂ y PEEP.`);else if(B.sp>p.obj[1]&&G.fi>40)N.push(`SpO₂ por encima del objetivo (${p.obj.join('-')} %): baja la FiO₂.`);
+ if(h)N.push('Hay algo escondido: compara curvas, presiones y paciente.');return N}
+function notesN(){const N=[],psv=G.mode==='PSV',lf=leakf(),p=PN[G.pn],q=mech(),d=dorm(),kg=K.vt/52.4;
+ if(d)N.push('<b>Está somnolienta: la VMNI ha fracasado.</b> Retira, ventila con balón y que el técnico llame.');if(B.tas<95)N.push('<b>Hipotensión.</b> Baja presión o nitroglicerina y busca la causa.');if(d)return N;
+ if(hid)N.push('Mira curvas, números y paciente, y elige tu diagnóstico.');else{if(lf>.8)N.push('<b>La mascarilla se ha soltado.</b> Recolócala.');else if(lf>.35)N.push('<b>Fuga importante:</b> el VTe ya no refleja lo que respira. Recoloca antes de tocar presiones.');if(fault==='ptx')N.push('<b>Asimetría, hipotensión y SpO₂ en caída:</b> neumotórax. La presión positiva lo empeora.');if(B.fg>.7)N.push('<b>Respira superficial y rápido: se está agotando.</b> '+(psv?'Ajusta el soporte, llama ya y prepara el plan B.':'La CPAP no mete aire; el soporte sí.'))}
+ if(psv&&K.f>q.RR*1.2)N.push(`<b>Autodisparos:</b> el equipo da ${r0(K.f)} soplos y ella hace ${r0(q.RR)} esfuerzos. Corrige la fuga o sube el trigger inspiratorio.`);if(psv&&K.f<q.RR*.85)N.push(`<b>Esfuerzos perdidos:</b> hace ${r0(q.RR)} y solo dispara ${r0(K.f)}. Sube la PEEP y baja la PSV.`);if(psv&&K.to>.5)N.push('Los soplos se cortan por <b>TImáx</b>. Corrige la fuga o sube el trigger espiratorio.');
+ if(B.sp<p.obj[0])N.push(`SpO₂ por debajo del objetivo (${p.obj.join('-')} %): sube FiO₂ y valora más PEEP.`);else if(B.sp>p.obj[1]+.4&&G.fi>25)N.push(`SpO₂ por encima del objetivo (${p.obj.join('-')} %): <b>baja la FiO₂</b>.${G.pn==='epoc'?' En la EPOC, el oxígeno de más sube la CO₂.':''}`);else N.push('SpO₂ en objetivo.');
+ if(B.co>55&&!psv)N.push('Hay hipercapnia y estás en CPAP: <b>necesita soporte</b>, pasa a PSV/NIV.');if(!hid&&kg>9.5&&psv)N.push(`Recibe unos ${n1(kg)} ml/kg: <b>volumen alto</b>, baja la PSV.`);if(totp()>25)N.push('Más de 25 cmH₂O en total: aumentan la fuga y el aire en el estómago.');if(!G.aV)N.push('VTe mínimo en OFF: si se suelta la mascarilla, dependes de otros avisos.');return N}
+const vb=a=>`<div class="hb">${a.map(x=>`<div>${x[0]}<span><i class="${x[2]?'lo':''}" style="width:${clamp(x[1]/Math.max(...a.map(y=>y[1]),1)*100,0,100)}%"></i></span>${r0(x[1])} ml</div>`).join('')}</div>`;
+const tb=(T,p)=>`<div class="ti"><span style="flex:${p}">Mete ${n1(T*p/100)} s</span><span style="flex:${100-p}">Saca ${n1(T*(1-p/100))} s</span></div>`;
+const X={
+VTe:()=>nv()?['VTe: lo que el equipo ve volver',`<p>Con mascarilla no hay VT programado: sale del esfuerzo del paciente${G.mode==='PSV'?' más tu soporte':''}.</p>${hid?'':vb([['Real',K.vt],['VTi',K.vti],['VTe',K.vte,leakf()>.35]])+`<p>Respira de verdad unos ${r0(K.vt)} ml y el equipo mide ${r0(K.vte)}: la diferencia se escapa por la mascarilla. En la vida real, el primer número no lo ves nunca.</p>`}<p><b>VTe bajo con fuga alta:</b> mascarilla. <b>Con fuga normal:</b> respira superficial, sospecha agotamiento.</p>`]:['VTe: el volumen que vuelve',`<p>El <b>VT</b> es lo que programas; el <b>VTi</b>, lo que entra; el <b>VTe</b>, lo que devuelve. Uno es lo que pides; el otro, la comprobación.</p>${vb([['VT',G.VT],['VTi',K.vti,K.vti<G.VT*.85],['VTe',K.vte,K.vte<G.VT*.85]])}<p>${K.vti<G.VT*.85?'<b>No entra todo:</b> el soplo se corta al llegar al límite de Ppico.':K.vte<G.VT*.85?'<b>Entra y no vuelve:</b> fuga, desconexión o tubo desplazado.':'Coinciden. En la realidad, hasta un 15 % de diferencia puede ser error del sensor.'}</p>`],
+VTi:()=>['VTi: el volumen que entra',nv()?'<p>Incluye lo que respira <b>y lo que se escapa</b>. Con fuga puede ser enorme sin que reciba más.</p>':'<p>En VCV se parece al VT programado aunque haya fuga. <b>Si es menor, el ventilador ha cortado el soplo</b> por llegar al límite de Ppico.</p>'],
+VMe:()=>['VMe: lo que respira en un minuto',`<p>VTe × frecuencia: ${r0(K.vte)} × ${r0(K.f)} = <b>${n1(vme())} l/min</b>.</p><p>De cada soplo, unos ${r0(2.2*kgp())} ml solo llenan la vía aérea en este paciente. Respirar rápido y superficial elimina poca CO₂.</p>`],
+TI:()=>{const T=60/K.f,p=clamp(K.ti*100,5,85);return['TI/Ttot: cuánto del ciclo es para meter aire',`<p>Cada ciclo dura ${n1(T)} s:</p>${tb(T,p)}${nv()?'<p><b>Aquí lo marca el paciente.</b> Mantenido por encima del 40-45 %, con FR alta y tiraje, apunta a mucho trabajo y riesgo de fatiga.</p>':`<div class="eq">${[1,2,3,4,5,6].map(e=>`<span class="${e===IE[G.ie]?'on':''}">1:${e} = ${r0(100/(1+e))} %</span>`).join('')}</div><p><b>El porcentaje no basta:</b> un 33 % deja 3,3 s para espirar a 12 rpm y solo 1,3 s a 30 rpm.</p>`}`]},
+Ppico:()=>['Ppico: la presión máxima del soplo',nv()?`<p>Programas ${G.np}${G.mode==='PSV'?` de PEEP más ${G.ps} de PSV: <b>${totp()} en total</b>`:' de CPAP'} y mides ${r0(K.pk)}. Si no llega, hay una fuga que el equipo no compensa.</p>`:`<p>Suma vencer la <b>resistencia</b> del tubo y los bronquios, y <b>estirar</b> el pulmón. La línea roja de la curva es tu límite: ${G.aP}. <b>Si la toca, el T60 corta el soplo</b> y entra menos volumen.</p>`],
+Pplat:()=>['Pplat: la presión en el alvéolo',`<p>Se mide sin flujo. Es la que daña el pulmón: por debajo de 30, o de 28 en obstructivos.</p><p>${K.pl==null?'Aún no la has medido.':`La mediste hace ${mmss(B.t-K.plA)}. <b>No cambia sola:</b> solo con otra pausa o una meseta de más de 0,3 s.`}</p>`],
+PEEP:()=>['PEEP total: la presión que queda dentro',`<p>PEEP programada más auto-PEEP, el aire que no ha dado tiempo a sacar.</p><p>${K.pt==null?'Pulsa «Pausa espiratoria» para medirla.':`Programada ${G.np}, medida ${n1(K.pt)}: auto-PEEP de ${n1(Math.max(0,K.pt-G.np))}.`}</p>`],
+f:()=>nv()?['f: soplos del equipo, no siempre esfuerzos',`<p>El ventilador cuenta <b>${r0(K.f)}</b>; mirándole el tórax cuentas <b>${r0(mech().RR)}</b>. Si el equipo da más, se autodispara. Si da menos, hay esfuerzos perdidos.</p><p><b>Que baje con el paciente despierto es la mejor señal.</b> Con el paciente dormido, la peor.</p>`]:['f: respiraciones por minuto','<p>Sedado y sin esfuerzo, es la que programas. Subirla baja la CO₂, pero <b>acorta el tiempo para espirar</b>.</p>'],
+Fuga:()=>['Fuga: el dato que da sentido a los demás','<p>Con mascarilla siempre hay algo: hasta un 20-30 % suele ser manejable. <b>Si sube, no te fíes del VTe.</b> Recoloca primero; apretar es lo último.</p>'],
+Fi:()=>['FiO₂: objetivo y consumo',`<p>Objetivo: <b>${P().obj.join('-')} %</b>. Con esta FiO₂ gastas unos ${n1(o2l())} l/min.</p>`],
+sp:()=>['SpO₂: llega tarde',`<p>Objetivo: <b>${P().obj.join('-')} %</b>. Con FiO₂ alta puede tardar minutos en caer tras una desconexión: <b>la curva de CO₂ avisa antes</b>.</p>`],
+ta:()=>['Tensión: lo que cuesta la presión','<p>La presión positiva frena la sangre que vuelve al corazón. Míralo tras cada cambio de PEEP, VT o frecuencia, y tras sedar o poner nitroglicerina.</p>'],
+fc:()=>['Frecuencia cardíaca','<p>Sube con hipoxia, dolor, CO₂ alta o falta de volumen. <b>Si cae con hipoxia grave, la parada está cerca.</b></p>'],
+et:()=>['EtCO₂: ventilación y circulación',`<p>${P().ec?`Margen razonable en este paciente: ${P().ec.join('-')} mmHg.`:'Con mascarilla vale más la tendencia que la cifra.'}</p><p><b>Curva plana:</b> tubo, circuito o parada. <b>Caída brusca con curva:</b> toma el pulso. <b>Forma de aleta de tiburón:</b> broncoespasmo.</p>`],
+o2:()=>['Oxígeno: lo que queda',`<p>Botella de ${G.bl} l a ${r0(B.bar)} bar. Gastas ${n1(o2l())} l/min: ${o2min()===Infinity?'no consumes O₂':'unos '+r0(o2min())+' min hasta vaciarla'}. Cámbiala antes de llegar al final.</p>`]};
+function explain(){const x=(X[cur]||X.VTe)();html('exp',`<h3>${x[0]}</h3>${x[1]}`)}
+
+/* ===== fármacos y oxígeno ===== */
+const DR={nit:['Nitroglicerina',1],bro:['Broncodilatador',0],sed:['Analgesia y sedación',0],flu:['Carga de volumen',0],nor:['Noradrenalina',1]},drs=()=>nv()?['nit','bro']:['bro','sed','flu','nor'];
+function farm(){html('dr',drs().map(k=>`<div>${DR[k][0]}<button data-r="${k}" data-d="-1" ${DR[k][1]?'':'disabled'} aria-label="Bajar ${DR[k][0]}">−</button><span>${Math.ceil(B.dr[k]-.35)}</span><button data-r="${k}" data-d="1" aria-label="Subir ${DR[k][0]}">+</button></div>`).join(''));$('bl').textContent=`Botella: ${G.bl} litros`;$('o2t').textContent=`Quedan ${r0(B.bar)} bar. Consumo: ${n1(o2l())} l/min. Los números de los fármacos son escalones, no dosis.`}
+$('dr').onclick=e=>{const k=e.target.dataset.r;if(!k||B.arr||B.bag)return;const o=B.dr[k],n=clamp(Math.ceil(o-.35)+ +e.target.dataset.d,0,3);if(n===Math.ceil(o-.35))return;B.dr[k]=n;log(`${DR[k][0]}: escalón ${n}`);
+ say({nit:'Baja la tensión y descarga el ventrículo. Efecto en 1-2 minutos.',bro:'Efecto gradual en unos minutos. Vuelve a medir.',sed:'Mejora la adaptación y baja algo la tensión.',flu:'Sube la tensión en un par de minutos.',nor:'Sube la tensión en menos de un minuto.'}[k]);if(k==='sed'&&n>o&&fault==='luc')heal(GOOD.luc);farm();ui()};
+$('bot').onclick=()=>{B.bar=200;log('Cambio de botella de O₂');say('Botella nueva a 200 bar.',true);farm();ui()};
+$('bl').onclick=()=>{const L=[2,5,10,20];G.bl=L[(L.indexOf(G.bl)+1)%4];put('s3',G);farm();ui()};
+
+/* ===== registro ===== */
+function summary(){R.d=0;R.ls=R.t;const m=x=>x<1?'0 s':x<60?r0(x)+' s':n1(x/60)+' min',F=[],kg=G.VT/kgp();
+ if(!nv()){if(!R.pl)F.push('No has medido la Pplat ni una vez.');else if(R.chg>K.plA)F.push('Cambiaste ajustes y no volviste a medir la Pplat.');if(P().Re>30&&!R.pt)F.push('Es un obstructivo y no has medido la PEEP total.');if(kg>8.2||kg<5.5)F.push(`VT actual: ${n1(kg)} ml/kg de peso predicho.`);if(R.pm>30)F.push(`La presión alveolar llegó a ${r0(R.pm)} cmH₂O.`);if(R.et>120)F.push(`EtCO₂ fuera de margen durante ${m(R.et)}.`)}
+ if(R.off>60)F.push(`VTe mínimo en OFF durante ${m(R.off)}.`);if(R.sp>20)F.push(`SpO₂ muy por debajo del objetivo durante ${m(R.sp)}.`);if(R.ta>20)F.push(`Tensión sistólica por debajo de 90 durante ${m(R.ta)}.`);if(B.bar<40)F.push('Botella casi vacía sin cambiar.');for(const s of R.solved)if(s[1]>60)F.push(`${s[0]}: tardaste ${m(s[1])} en resolverlo.`);
+ html('sum',`<h3>${F.length?'Lo que revisaría':'Sin fallos relevantes hasta ahora'}</h3>${F.length?`<ul>${F.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p>Mantenlo así y sigue midiendo.</p>'}${R.solved.length?`<p style="margin-top:10px"><b>Resuelto:</b> ${R.solved.map(s=>`${s[0].toLowerCase()} en ${m(s[1])}`).join('; ')}.</p>`:''}`);
+ $('log').innerHTML=[...R.ev].reverse().map(e=>`<div${e[2]?' class="r"':''}><span>${mmss(e[0])}</span><span>${e[1]}</span></div>`).join('')}
+$('cop').onclick=async e=>{const t=`Simulador T60: ${P().n}\n`+R.ev.map(x=>mmss(x[0])+'  '+x[1]).join('\n');let o='Copiado';try{await navigator.clipboard.writeText(t)}catch{o='No se pudo copiar'}e.target.textContent=o;setTimeout(()=>e.target.textContent='Copiar registro',1600)};
+
+/* ===== acciones ===== */
+const ACT={VCV:[['disc','Reconectar circuito'],['obs','Aspirar y desacodar tubo'],['leak','Revisar neumo'],['tub','Retirar tubo y reasegurar vía aérea'],['ptx','Drenar tórax'],['luc','Analgesia y sedación'],['gc','Comprobar pulso y dar soporte'],['open','Desconectar y dejar espirar']],NIV:[['mask','Recolocar mascarilla'],['sop','Dar más soporte'],['ptx','Drenar tórax'],['bag','Retirar y ventilar con balón']]};
+const GOOD={disc:'Circuito reconectado: vuelven la presión, el VTe y la curva de CO₂.',obs:'Vía aérea libre: baja la Ppico y vuelve a entrar todo el volumen.',leak:'Fuga corregida: el VTe se recupera.',tub:'Vía aérea reasegurada: vuelve la curva de CO₂. Confírmalo y vuelve a medir.',ptx:'Tórax descomprimido: bajan las presiones y sube la tensión. En la vida real, según tu protocolo.',luc:'Adaptado al ventilador. Vigila la tensión.',gc:'Pulso débil. Con el soporte pautado, la tensión y la EtCO₂ se recuperan.',off:'Mascarilla recolocada: vuelven la presión y el VTe.'};
+function say(t,ok){const q=$('msg');q.className=ok==null?'':ok?'ok':'ko';q.textContent=t}
+function heal(t){const n=FF()[fault];R.solved.push([n,B.t-(R.ft??B.t)]);log('Resuelto: '+n);fault='no';Z.cut=0;hid=false;$('guess').hidden=true;$('fault').value='no';say(t,true)}
+const lock=()=>document.querySelectorAll('#fixes button,#pi,#pe,#a1,#a5,#sur,#mute').forEach(b=>b.disabled=!!(B.arr||B.bag));
+function go(t){tab=t;for(const x of['act','pis','far','reg'])$('t-'+x).hidden=x!==t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='reg')summary();if(t==='pis')explain();if(t==='far')farm()}
+$('tabs').onclick=e=>{if(e.target.dataset.t){go(e.target.dataset.t);ui()}};
+for(const i of['mon','pac'])$(i).onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.m;go('pis');ui()}};
+$('fixes').onclick=e=>{const a=e.target.dataset.x;if(!a)return;
+ if(a==='open'){const tr=Z.ee-G.np,rc=PV[G.pv].rec;Z.open=6;R.op++;log('Desconecta y deja espirar');run(6);slow(40);Z.V=0;Z.open=0;K.pt=null;if(rc>.05)B.der=1;say(tr>4?'Sale aire durante muchos segundos: estaba atrapado. Mira la tensión. Reprograma antes de que vuelva a llenarse.':'Apenas sale aire: no estaba atrapado'+(rc>.05?', y al perder la PEEP se han cerrado alvéolos.':'.'),tr>4);ui();return}
+ if(a==='bag'){const ok=dorm()||B.tas<90||fault==='ptx'||(B.sp<86&&B.t>900);B.bag=true;log('Retira la VMNI y ventila con balón');lock();say(ok?'Decisión correcta. Balón con O₂ al 100 %, el técnico llama y preparas la vía aérea que te permita tu protocolo.':'Todavía había margen: estaba despierta y con tensión suficiente. Revisa antes mascarilla, modo y presiones. Retirar pronto no es grave si ventilas bien con balón.',ok);if(esc)tickE(9);ui();return}
+ if(a==='sop'){if(fault!=='fat'){say(fault==='no'?'Ahora no está agotada. Más soporte sin necesidad da más volumen y más fuga.':'El problema no es de fuerza. Busca primero la causa.',false);return}if(G.mode!=='PSV'){G.ps=Math.max(G.ps,10);setMode('PSV')}else G.ps=Math.min(25,Math.max(10,G.ps+2));if(hid){hid=false;$('guess').hidden=true;$('fault').value='fat'}log('PSV a '+G.ps);say(`PSV en ${G.ps}. El agotamiento no se quita al instante: avanza el tiempo y mira si suben el VTe y baja la FR.`,true);ui();return}
+ if(a==='luc'){B.dr.sed=Math.min(3,Math.ceil(B.dr.sed-.35)+1);log('Analgesia y sedación')}
+ if(a===fault||(a==='mask'&&(fault==='leak'||fault==='off'))){heal(GOOD[a==='mask'?'off':a]);ui();return}
+ log('Prueba: '+e.target.textContent);say(fault==='no'?'No hay ningún problema activo.':'No cambia nada: no era eso. Compara presiones, VTe, curva de CO₂ y paciente.',false)};
+$('pi').onclick=()=>{Z.ri=1;say('Pausa al final de la próxima inspiración: mira la meseta en la curva. Durante 30 s se inhiben varias alarmas.')};
+$('pe').onclick=()=>{Z.re=1;say('Pausa al final de la próxima espiración: si la presión sube por encima de la PEEP, hay aire atrapado.')};
+function adv(min){let n=min*12;const s0=esc&&esc.s;A._new=0;while(n-->0&&!B.arr&&!B.bag&&(esc&&esc.s)===s0){run(5);slow(5);if(A._new&&A._top&&A._top.p>=2){say(`He parado el avance: ha saltado «${A._top.n}».`,false);break}}ui();draw()}
+$('a1').onclick=()=>adv(1);$('a5').onclick=()=>adv(5);
+const vt=()=>$('vel').textContent=vel===1?'Velocidad: real':'Velocidad: ×10';$('vel').onclick=()=>{vel=vel===1?10:1;vt()};vt();
+$('mute').onclick=()=>{muteT=B.t+120;say('Alarma silenciada 2 minutos. El problema sigue ahí.');log('Silencia alarmas');ui()};
+$('snd').onclick=()=>{snd=!snd;if(snd){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();beep(1)}catch{snd=false}}$('snd').textContent='Sonido: '+(snd?'sí':'no')};
+const base=()=>{if(!nv())Object.assign(G,{VT:480,f:15,np:5,ie:2,tp:0,fi:60,aV:0,aM:3,aP:45,aF:35});put('s3',G)};
+$('rst').onclick=()=>{endE();base();birth();sync();say('Paciente nuevo. Calcula su VT y ajusta las alarmas.');ui()};
+$('chk').onclick=()=>{B.chk=true;log('Comprueba el VT');ui()};
+$('tl').onclick=()=>{$('lim').hidden=!$('lim').hidden;$('tl').setAttribute('aria-expanded',!$('lim').hidden);ui()};
+/* ajustes: toque o pulsación mantenida */
+let hT,hI;function step(b){const k=b.dataset.k;if(!k||B.arr||B.bag)return;const q=[...LIM,...SETS[G.mode]].find(x=>x[0]===k);let v=G[k]+b.dataset.d*q[4];if(k==='fi')v=G.fi===21&&b.dataset.d>0?25:v<25?21:v;G[k]=+clamp(v,q[2],q[3]).toFixed(1);if(k[0]!=='a'&&k!=='fi')R.chg=B.t+.01;put('s3',G);const t=q[1]+' '+fmt(k),l=R.ev[R.ev.length-1];if(l&&l[3]===k&&B.t-l[0]<20){l[1]=t;l[0]=B.t;R.d=1}else{log(t);R.ev[R.ev.length-1][3]=k}ui()}
+const stop=()=>{clearTimeout(hT);clearInterval(hI)};
+for(const i of['set','lim']){$(i).addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;stop();step(b);hT=setTimeout(()=>hI=setInterval(()=>step(b),90),450)});for(const v of['pointerup','pointerleave','pointercancel'])$(i).addEventListener(v,stop);$(i).addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button');if(b)step(b)}});$(i).addEventListener('contextmenu',e=>e.preventDefault())}
+addEventListener('blur',stop);
+/* selección */
+function sync(){$('pat').innerHTML=Object.entries(nv()?PN:PV).map(([k,x])=>`<option value="${k}">${x.n}</option>`).join('');$('pat').value=nv()?G.pn:G.pv;$('fault').innerHTML=Object.entries(FF()).map(([k,x])=>`<option value="${k}">${x}</option>`).join('')+'<option value="x" hidden>¿Cuál es?</option>';$('fault').value=hid?'x':fault;$('guess').hidden=!hid||!!esc;$('fault').disabled=!!esc}
+$('pat').onchange=e=>{G[nv()?'pn':'pv']=e.target.value;base();endE();birth();sync();say('Paciente nuevo. Calcula su VT y ajusta las alarmas.');ui()};
+$('fault').onchange=e=>{hid=false;$('guess').hidden=true;setF(e.target.value);say('Pulsa la solución que elegirías.');ui()};
+$('sur').onclick=()=>{endE();const k=Object.keys(FF());hid=true;setF(k[Math.floor(Math.random()*k.length)],true);sync();$('guess').innerHTML='<b class="h">¿Qué ocurre?</b><div class="bt">'+k.map(x=>`<button data-g="${x}">${FF()[x]}</button>`).join('')+'</div>';go('act');say('Diagnostica o prueba directamente una solución.');ui()};
+$('guess').onclick=e=>{const g=e.target.dataset.g;if(!g)return;const ok=g===fault;streak=ok?streak+1:0;hid=false;sync();log(ok?'Diagnóstico correcto':'Diagnóstico equivocado');say(`${ok?(g==='no'?'Correcto, no había avería.':'Correcto: ahora soluciónalo.'):'No. Era: '+FF()[fault]+'.'} Racha: ${streak}.`,ok);ui()};
+function setMode(md){const a=nv();G.mode=md;const ch=a!==nv();put('s3',G);if(G.mode!=='VCV'){G.np=clamp(G.np,md==='CPAP'?2:0,15)}steps('set',SETS[md]);$('set').className='set '+(md==='CPAP'?'c2':'');steps('lim',LIM);tiles('mon',nv()?QN:QV);tiles('pac',QP);
+ $('fixes').innerHTML=ACT[nv()?'NIV':'VCV'].map(x=>`<button data-x="${x[0]}"${x[0]==='open'||x[0]==='bag'?' class="hot"':''}>${x[1]}</button>`).join('');$('med').hidden=nv();document.querySelectorAll('#md button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===md));
+ if(ch||B.t===undefined){if(ch)endE();birth()}else{Z.st='e';Z.ts=0;Z.sk=1;run(3);log('Modo '+md)}sync();lock();ui()}
+$('md').onclick=e=>{const x=e.target.dataset.md;if(x&&x!==G.mode){if(B.bag||B.arr)birth();setMode(x);say(nv()?'Ajusta y observa a la paciente.':'Calcula el VT con la talla y ajusta las alarmas.')}};
+
+/* ===== escenarios ===== */
+const inEt=()=>etOk()&&etv()>=34.5&&etv()<=45.5,since=()=>B.t-esc.t0,pm=()=>R.pl>esc.pl0;
+const ES=[
+{n:'VCV: TCE en ruta',m:'VCV',p:'tce',o:{sx:'h',h:180,kg:84,co:29},g:{VT:500,f:21,np:5,ie:2,tp:0,fi:60,aV:0,aM:3,aP:45,aF:35},s:[
+ ['Varón de 35 años, 180 cm, Glasgow 5, intubado. Buena tensión y EtCO₂ baja. <b>Corrige la ventilación y avanza hasta tener 35-45 mmHg.</b>',inEt],
+ ['<b>Mide la Pplat</b> antes de moverlo.',pm],
+ ['Vais a bajar la camilla. <b>Pon el VTe mínimo entre 300 y 400 y la Ppico máxima en 40 o menos.</b>',()=>G.aV>=300&&G.aV<=400&&G.aP<=40],
+ ['<b>Algo ha cambiado al moverlo.</b> Mira la curva de presión, el VTi y el paciente. Soluciónalo.',()=>fault==='no',()=>ev('obs')],
+ ['<b>Mantén EtCO₂ de 35 a 45 y SpO₂ de 94 % o más durante 3 minutos.</b>',()=>since()>170&&inEt()&&B.sp>=94]],
+ f:'Bajaste la frecuencia, no el VT, para corregir la hiperventilación. El tubo mordido subió la Ppico, el ventilador cortó el soplo y por eso bajó el volumen.'},
+{n:'VCV: asma que se hunde',m:'VCV',p:'asma',o:{sx:'m',h:160,kg:70,vol:-14,pre:12},g:{VT:500,f:18,np:5,ie:2,tp:0,fi:100,aV:0,aM:3,aP:65,aF:35},s:[
+ ['Mujer de 28 años, recién intubada. La tensión se desploma. <b>Haz lo que antes puede salvarla.</b>',()=>R.op>0],
+ ['<b>Reprograma ya, antes de que se vuelva a llenar:</b> VT de 420 ml o menos, 10 rpm o menos e I:E 1:4 o más larga.',()=>G.VT<=420&&G.f<=10&&IE[G.ie]>=4],
+ ['<b>Mide la PEEP total y la Pplat.</b>',()=>R.pt>esc.pt0&&pm()],
+ ['<b>Pon broncodilatador y avanza 5 minutos</b> con tensión por encima de 90. Acepta la EtCO₂ alta.',()=>B.dr.bro>0&&since()>240&&B.tas>90&&G.f<=12]],
+ f:'El aire atrapado frenaba la sangre que vuelve al corazón. Vaciar fue diagnóstico y tratamiento. Subir la frecuencia por la CO₂ la habría vuelto a hundir.'},
+{n:'VCV: tubo desplazado al mover',m:'VCV',p:'coma',o:{sx:'h',h:176,kg:80},g:{VT:480,f:14,np:5,ie:2,tp:0,fi:50,aV:300,aM:3,aP:40,aF:35},s:[
+ ['Varón de 50 años en coma, estable. Vais a cargarlo. <b>Mide antes la Pplat</b> para tener una referencia.',pm],
+ ['Ya está dentro. <b>¿Todo sigue igual?</b> Actúa con lo que ves, sin esperar a la SpO₂.',()=>fault==='no',()=>ev('tub')],
+ ['<b>Reconfirma:</b> curva de CO₂, SpO₂ de 94 % o más y Pplat medida otra vez.',()=>etOk()&&B.sp>=94&&pm()]],
+ f:'La curva de CO₂ desapareció en la primera respiración; la SpO₂ habría tardado minutos en caer. Capnografía siempre, y más al mover.'},
+{n:'VCV: post-PCR',m:'VCV',p:'pcr',o:{sx:'h',h:178,kg:88,co:30},g:{VT:500,f:28,np:5,ie:2,tp:0,fi:100,aV:300,aM:3,aP:40,aF:35},s:[
+ ['Varón de 55 años con pulso tras 14 minutos de RCP. Lo han conectado a 28 rpm. <b>Llévalo a una EtCO₂ de 35-45.</b>',inEt],
+ ['La SpO₂ ya es fiable. <b>Baja la FiO₂ a 60 % o menos</b> con SpO₂ de 94 % o más.',()=>G.fi<=60&&B.sp>=94],
+ ['<b>La EtCO₂ cae de golpe, pero la curva sigue.</b> ¿Qué compruebas?',()=>fault==='no',()=>ev('gc')],
+ ['<b>Mantén TA sistólica por encima de 95 y EtCO₂ de 35 a 45 durante 2 minutos.</b>',()=>since()>110&&B.tas>95&&inEt()]],
+ f:'Si hay curva, el tubo suele estar en su sitio: lo que había caído era el gasto cardíaco. Ante una caída brusca, pulso.'},
+{n:'VMNI: EAP en ruta',m:'CPAP',p:'eap',g:{fi:60,np:3,aV:0,aM:3,aP:45,aF:40},s:[
+ ['Mujer de 80 años, crepitantes bilaterales, TA alta, muy angustiada. <b>Sube CPAP y FiO₂ hasta llevar la SpO₂ a 94 % o más.</b> Avanza el tiempo.',()=>B.sp>=94&&G.np>=5],
+ ['Ahora evita el oxígeno de más: <b>baja la FiO₂ a 60 % o menos</b> con SpO₂ de 94 % o más.',()=>B.sp>=94&&G.fi<=60&&B.t>480],
+ ['Vais a mover la camilla. <b>Pon el VTe mínimo entre 250 y 300.</b>',()=>G.aV>=250&&G.aV<=300],
+ ['<b>Ha saltado una alarma.</b> Mira al paciente, la Fuga y el VTe. ¿Qué haces?',()=>fault==='no',()=>ev('leak')],
+ ['Resuelto. <b>Baja la FR a 25 o menos sin pasar a PSV</b> y vigila la tensión.',()=>mech().RR<26&&G.mode==='CPAP'&&B.t>720]],
+ f:'Has mejorado un EAP con CPAP, has ahorrado oxígeno y has reconocido una fuga por el VTe. No necesitó soporte: no tenía hipercapnia ni agotamiento.'},
+{n:'VMNI: EPOC con hipercapnia',m:'CPAP',p:'epoc',g:{fi:50,np:5,ps:6,te:50,tr:3,aV:0,aM:3,aP:45,aF:40},s:[
+ ['Mujer con EPOC, EtCO₂ alta y FR elevada. Está en CPAP. <b>Elige el modo que elimina CO₂.</b>',()=>G.mode==='PSV'],
+ ['<b>Ajusta la FiO₂ para una SpO₂ de 88 a 92 %.</b> Ni más ni menos.',()=>B.sp>=87.5&&B.sp<=92.5&&B.t>120],
+ ['<b>Sube la PSV a 8 o más, con un VTe de 320 a 480 ml</b> y sin perder esfuerzos.',()=>K.vte>=320&&K.vte<=480&&K.f>mech().RR*.85&&G.ps>=8],
+ ['<b>Baja la EtCO₂ a 52 o menos</b> con la SpO₂ en objetivo. Puedes ayudarte con broncodilatador.',()=>etv()<=52&&B.sp<=93.5]],
+ f:'La PSV mueve el volumen, la PEEP ayuda a disparar y el oxígeno justo evita que suba la CO₂. En la práctica tardarás más.'},
+{n:'VMNI: se agota',m:'CPAP',p:'neu',g:{fi:80,np:8,ps:5,aV:200,aM:3,aP:45,aF:45},s:[
+ ['Neumonía grave en CPAP. Lleva media hora y respira muy superficial. <b>¿Es la mascarilla o es ella?</b> Dale soporte.',()=>G.mode==='PSV'&&G.ps>=8,()=>{ev('fat');B.t=R.ft=1800}],
+ ['Ha recuperado algo de volumen. Has avisado al médico coordinador. <b>Avanza 5 minutos y reevalúa.</b>',()=>since()>280],
+ ['Ya no obedece y la SpO₂ cae. <b>Toma la decisión.</b>',()=>B.bag,()=>{B.end=1;B.fg=1;B.sp=80;B.co=Math.max(B.co,70)}]],
+ f:'VTe bajo con fuga normal era agotamiento. El soporte fue razonable, pero la somnolencia obliga a retirar.'}];
+$('escs').innerHTML='<option value="">Práctica libre</option>'+ES.map((e,i)=>`<option value="${i}">${e.n}</option>`).join('');
+const ev=f=>{hid=f!=='fat';setF(f,true);sync();$('fault').value='x'},showE=t=>{$('esc').hidden=false;$('esc').innerHTML=t};
+function endE(){if(esc)esc=null;$('esc').hidden=true;$('escs').value='';$('fault').disabled=false}
+function goE(i){const e=ES[i];Object.assign(G,e.g);G[e.m==='VCV'?'pv':'pn']=e.p;esc=null;hid=false;const o=e.o||{};if(G.mode!==e.m){G.mode=e.m;put('s3',G)}birth(o);setMode(e.m);esc={i,s:0};$('escs').value=i;sync();go('act');enter();say('Escenario en marcha. Usa el Registro al terminar.')}
+function enter(){const e=ES[esc.i],s=e.s[esc.s];Object.assign(esc,{h:0,t0:B.t,pl0:R.pl,pt0:R.pt});if(s[2]){s[2]();esc.t0=B.t}showE(`<p><b>${e.n}, paso ${esc.s+1} de ${e.s.length}</b></p><p>${s[0]}</p>`);ui()}
+function tickE(ds){const e=ES[esc.i];if(!e.s[esc.s][1]()){esc.h=0;return}esc.h+=ds;if(esc.h<2.5)return;log(`Paso ${esc.s+1} completado`);esc.s++;if(esc.s<e.s.length)enter();else{showE(`<p><b>${e.n}: completado.</b></p><p>${e.f}</p>`);esc=null;log('Escenario completado');sync();$('escs').value='';go('reg')}}
+$('escs').onchange=e=>{if(e.target.value===''){endE();sync()}else goE(+e.target.value)};
+new ResizeObserver(size).observe(cv);
+
+/* patologías */
+const D=[
+['v','EAP cardiogénico','CPAP o PSV/NIV',[['CPAP','5 → 10'],['PEEP','5 → 8-10'],['PSV','5-10'],['FiO₂','Alta al inicio'],['SpO₂','94-98 %'],['Vigila','TA']],'La presión reduce el trabajo respiratorio y la carga del ventrículo izquierdo. Empieza con CPAP; usa PSV si hay fatiga o hipercapnia. No sustituye al tratamiento del edema.','Shock cardiogénico o tensión baja: no es candidato. Si hay dolor torácico y cambios en el ECG, el infarto marca el plan.'],
+['v','EPOC agudizada','PSV/NIV',[['PEEP','4-6'],['PSV','8 → 10-15'],['Trig. esp.','≥ 50 %'],['TImáx','≈ 1 s'],['SpO₂','88-92 %'],['VTe','6-8 ml/kg']],'La PEEP ayuda a vencer el aire atrapado para disparar; la PSV descarga los músculos y baja el CO₂. Es la mejor indicación de VMNI.','Dejarle FiO₂ al 100 % «por si acaso». Y confundir calma con mejoría: si está más dormido, está peor.'],
+['v','Asma grave','Solo prueba breve, si procede',[['PEEP','3-5'],['PSV','5-10'],['FiO₂','Alta'],['SpO₂','94-98 %'],['Reevalúa','5-10 min'],['Plan B','Preparado']],'La guía no la recomienda por falta de evidencia. Lo que trata el asma es el broncodilatador; la VMNI no debe retrasarlo.','Normalizar la EtCO₂ en un asmático agotado: puede ser el paso previo a la parada.'],
+['v','Neumonía o hipoxemia de novo','Prueba muy vigilada',[['PEEP','5 → 8'],['PSV','5-8'],['FiO₂','Alta'],['SpO₂','94-98 %'],['VTe','< 9 ml/kg'],['Decide','15-20 min']],'La tasa de fracaso es alta. Solo si está despierto, sin shock y con intubación accesible.','VTe muy grandes por esfuerzo intenso: pueden dañar el pulmón y anuncian fracaso.'],
+['v','Trauma torácico','Cautela',[['CPAP','5'],['PEEP','5'],['PSV','5-8'],['SpO₂','94-98 %'],['Antes','Analgesia'],['Descarta','Neumotórax']],'Puede ayudar en contusión pulmonar o volet con dolor controlado e hipoxemia no grave.','La presión positiva puede convertir un neumotórax simple en uno a tensión. Explora y repite la exploración.'],
+['v','TCE, ictus o coma','No indicada',[['Vía aérea','No protegida'],['GCS ≤ 8','Valora intubar'],['SpO₂','94-98 %'],['Nunca','< 90 %'],['EtCO₂','35-45'],['Apoyo','Balón']],'Un paciente que no protege la vía aérea no es candidato: riesgo de aspiración e hipoventilación.','Poner una mascarilla a un comatoso para «ganar tiempo».'],
+['i','Coma o vía aérea no protegida','Pulmón sano, VCV',[['VT','6-8 ml/kg'],['f','12-16'],['PEEP','5'],['I:E','1:2'],['SpO₂','94-98 %'],['EtCO₂','35-45']],'El pulmón está bien: no lo dañes. Es el escenario para coger soltura.','Relajarte porque «va bien». Las extubaciones ocurren al mover al paciente.'],
+['i','TCE grave','VCV neuroprotectora',[['VT','6-8 ml/kg'],['f','12-16'],['PEEP','5'],['I:E','1:2'],['SpO₂','94-98 %'],['EtCO₂','35-45']],'La CO₂ regula el flujo cerebral. Baja = vasoconstricción e isquemia; alta = más presión intracraneal. Apunta a 40. Cabecero a 30° si no hay contraindicación y tubo fijado sin comprimir el cuello.','Hiperventilar por rutina. Con signos claros de herniación solo cabe como puente breve y con respaldo médico; la evidencia es débil y no todas las guías lo apoyan.'],
+['i','Ictus','VCV',[['VT','6-8 ml/kg'],['f','12-16'],['PEEP','5'],['I:E','1:2'],['SpO₂','94-98 %'],['EtCO₂','35-45']],'Mismo planteamiento que el TCE. Se intuba por la vía aérea, no por el ictus en sí.','La hipotensión tras la inducción y la presión positiva: también daña el cerebro.'],
+['i','EPOC intubada','VCV, tiempo para vaciar',[['VT','6-8 ml/kg'],['f','10-12'],['PEEP','≤ 5'],['I:E','1:4'],['Pplat','< 28'],['SpO₂','88-92 %']],'El objetivo es que saque el aire. Tolera la CO₂ alta: normalizarla rápido no es la meta. Mide PEEP total.','Subir la frecuencia por una EtCO₂ alta. Atrapa más, baja la tensión y empeora la CO₂.'],
+['i','Asma grave intubada','VCV, la más difícil',[['VT','6 ml/kg'],['f','8-10'],['PEEP','5, o menos'],['I:E','1:4-1:6'],['Pplat','< 28'],['EtCO₂','Tolerar alta']],'La Ppico será alta y es esperable: refleja el bronquio. <b>PEEP: parte de 5.</b> Baja a 0-3 solo si está sin esfuerzo propio y la PEEP total o la Pplat siguen altas pese a reducir la frecuencia; al mejorar, vuelve a 5. Guíate por la Pplat y sube el límite de Ppico lo justo para que entre el volumen. Comprueba que el VTe llega.','Hipotensión brusca: desconecta del circuito y deja espirar 30-60 s. Si no remonta, piensa en neumotórax a tensión.'],
+['i','Trauma torácico','VCV protectora',[['VT','6 ml/kg'],['f','14-18'],['PEEP','5'],['I:E','1:2'],['Pplat','< 30'],['EtCO₂','35-45']],'Reevalúa los dos hemitórax tras intubar y tras cada movimiento. Drena antes de subir la PEEP.','Ppico y Pplat que suben, tensión que baja y SpO₂ que cae: neumotórax a tensión hasta demostrar lo contrario.'],
+['i','Shock hemorrágico','VCV, presión mínima',[['VT','6-8 ml/kg'],['f','10-14'],['PEEP','5, o menos'],['I:E','1:2-1:3'],['SpO₂','94-98 %'],['EtCO₂','Con cautela']],'Cada cmH₂O dificulta el retorno venoso. <b>PEEP: parte de 5.</b> Baja a 0-3 de forma temporal si la hipotensión es grave y la SpO₂ lo permite; recupérala al remontar. Una EtCO₂ baja aquí suele indicar bajo gasto, no hiperventilación.','Bajar la frecuencia porque la EtCO₂ es 22 sin tomar antes el pulso y la tensión.'],
+['i','SDRA o neumonía grave','VCV protectora',[['VT','6 ml/kg (4-8)'],['f','18-25'],['PEEP','8-10'],['I:E','1:2'],['Pplat','< 30'],['Driving','< 15']],'Pulmón pequeño: volumen pequeño. Compensa con frecuencia. Sube la PEEP de 2 en 2 si tensión y SpO₂ responden. Evita desconexiones: pierdes la PEEP.','Subir el VT porque la SpO₂ es baja. La oxigenación se corrige con FiO₂ y PEEP.'],
+['i','Post-PCR','VCV',[['VT','6-8 ml/kg'],['f','10-14'],['PEEP','5'],['FiO₂','100 % → bajar'],['SpO₂','94-98 %'],['EtCO₂','35-45']],'O₂ al 100 % hasta tener una SpO₂ fiable y después ajusta. Tras compresiones, sospecha costillas rotas y neumotórax.','La euforia del pulso: hiperventilar. Una caída brusca de EtCO₂ obliga a comprobar pulso.'],
+['i','Acidosis metabólica grave','VCV, volumen minuto alto',[['VT','8 ml/kg'],['f','20-30'],['PEEP','5'],['I:E','1:2'],['EtCO₂','Como antes de intubar'],['Vigila','Atrapamiento']],'Cetoacidosis o intoxicación por salicilatos: el paciente compensaba respirando mucho. Mantén ese volumen minuto.','Ponerle 12 rpm «de libro» tras sedarlo: puede llevarlo a la parada. Por eso no lo intubes sin necesidad.']];
+let filt='v';function pts(){$('seg').innerHTML=[['v','No invasiva'],['i','Invasiva en VCV']].map(a=>`<button data-f="${a[0]}" aria-pressed="${a[0]===filt}">${a[1]}</button>`).join('');
+ $('pts').innerHTML=D.filter(d=>d[0]===filt).map(d=>`<article class="pt"><div><h3>${d[1]}</h3><p class="mut">${d[2]}</p><div class="ps">${d[3].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('')}</div></div><div><p>${d[4]}</p><p><b>Error que evitar:</b> ${d[5]}</p></div></article>`).join('')}
+$('seg').onclick=e=>{if(e.target.dataset.f){filt=e.target.dataset.f;pts()}};pts();
+
+/* preguntas: la primera opción es la correcta y se baraja al pintar */
+const CASES=[
+['Una pantalla real','VCV adulto. VT 580, 17 rpm, PEEP 5, I:E 1:2, FiO₂ 70 %. Mides VTe 501, Ppico 19, Pplat 15. Alarmas: VTe mínimo OFF, Ppico mínima 1. No se ve meseta en la curva.',[
+['¿Qué corriges primero?',['Pongo límite mínimo de VTe y subo el de Ppico','Subo el VT hasta que el VTe medido sea de 580','Subo la PEEP a 8 para recuperar el volumen','Bajo la FiO₂ al 40 % para ahorrar oxígeno'],'El equipo tiene una alarma de desconexión propia, pero dejar OFF el VTe mínimo y una Ppico mínima de 1 te quita dos avisos de fuga.'],
+['¿Te fías de la Pplat de 15?',['No del todo: hago una pausa y la vuelvo a medir','Sí: la pantalla la recalcula en cada respiración','Sí: al ser menor que la Ppico tiene que ser correcta','No: en volumen control nunca se puede medir'],'Se actualiza tras una pausa o con una meseta de más de 0,3 s. Sin meseta visible, puede ser un valor antiguo.'],
+['El paciente es una mujer de 160 cm. ¿Qué opinas del VT?',['Es excesivo: supera los 11 ml/kg de peso predicho','Es correcto porque la Pplat no llega a 30','Es correcto si pesa más de 80 kg','Es escaso porque solo espira 501 ml'],'Peso predicho 52,4 kg. 580 ÷ 52,4 = 11 ml/kg. Le corresponden 315 a 420 ml.']]],
+['EAP en domicilio','Mujer de 78 años, ortopnea, crepitantes hasta campos medios. FR 36, SpO₂ 82 %, TA 195/100, consciente y agotada.',[
+['¿Cómo empiezas?',['CPAP 5 y subo según respuesta y tensión','CPAP 15 desde el inicio para actuar antes','VCV con mascarilla y VT de 500 ml','Oxígeno con gafas y espero al hospital'],'Buena candidata: despierta e hipertensa. Se empieza bajo para que tolere y se sube pronto.'],
+['A los 5 minutos hay mucha fuga y dispara sola a 40.',['Recoloco la mascarilla y reviso el sellado','Subo la presión de soporte de golpe','Aprieto los arneses al máximo','Desactivo la alarma y continúo'],'La fuga causa autodisparos. Apretar en exceso duele, daña la piel y a veces fuga más.'],
+['A los 20 minutos: FR 34, somnolienta, SpO₂ 86 %, TA 85/50.',['Es un fracaso: balón y preparo vía aérea','Subo la PEEP a 15 para mejorar la SpO₂','Sigo igual, necesita más tiempo','Sedo un poco para que se adapte'],'Baja conciencia, hipotensión y ausencia de mejoría. Prolongar la VMNI aumenta el riesgo. El técnico llama al médico coordinador mientras tú ventilas.']]],
+['EPOC con sueño','Varón de 70 años, EPOC grave. FR 30, uso de musculatura accesoria, SpO₂ 80 %, EtCO₂ 68. Obedece órdenes, algo somnoliento.',[
+['¿Qué modo y qué objetivo?',['PSV/NIV con SpO₂ de 88 a 92 %','CPAP con SpO₂ de 98 a 100 %','PSV/NIV con SpO₂ de 98 a 100 %','CPAP con SpO₂ de 80 a 85 %'],'Hay hipercapnia: necesita ayuda inspiratoria, no solo presión continua.'],
+['Pones PEEP 5 y PSV 12. ¿Qué presión inspiratoria total recibe?',['17 cmH₂O, porque la PSV se suma a la PEEP','12 cmH₂O, porque la PSV ya incluye la PEEP','7 cmH₂O, porque se restan entre sí','60 cmH₂O, porque se multiplican'],'En el T60 la PSV va por encima de la PEEP. En cambio, la PI del modo PCV sí la incluye.'],
+['Hace esfuerzos que no disparan el equipo. ¿Causa típica?',['Auto-PEEP que debe vencer antes de disparar','Exceso de sensibilidad del trigger','FiO₂ demasiado baja para su saturación','Frecuencia de respaldo demasiado baja'],'Sube la PEEP de 1 en 1 y baja la PSV si los volúmenes son grandes.']]],
+['Asma que se para','Varón de 28 años intubado por asma casi mortal. VT 500, 18 rpm, I:E 1:2, PEEP 5. Ppico 52. A los 3 minutos TA 60/30.',[
+['¿Qué haces ahora mismo?',['Desconecto del circuito y dejo que espire','Subo la frecuencia para eliminar CO₂','Subo la PEEP para abrir los bronquios','Bajo el límite de alarma de Ppico'],'El aire atrapado comprime el retorno venoso. Vaciar es diagnóstico y tratamiento.'],
+['Mejora a 95/60. ¿Cómo lo reconectas?',['8-10 rpm, I:E 1:4 o más, VT de 6 ml/kg','20 rpm, I:E 1:1, VT de 6 ml/kg','18 rpm, I:E 1:2, VT de 10 ml/kg','12 rpm, I:E 1:1, VT de 8 ml/kg'],'Lo que más alarga la espiración es bajar la frecuencia.'],
+['Ahora Ppico 48, Pplat 22, EtCO₂ 70. ¿Qué piensas?',['Acepto la Ppico y la CO₂; vigilo la Pplat','Subo a 20 rpm para normalizar la CO₂','Bajo el VT hasta que la Ppico sea de 30','Paso a CPAP para reducir la presión'],'La diferencia de 26 es bronquio. El alvéolo está a 22. La CO₂ alta se tolera.']]],
+['TCE en ruta','Varón de 35 años, 180 cm, GCS 5, intubado. VT 500, 20 rpm, PEEP 5. SpO₂ 99 %, EtCO₂ 27, TA 130/75. Pupilas iguales.',[
+['¿Qué ajustas?',['Bajo la frecuencia para llevar la EtCO₂ a 35-45','Nada: la CO₂ baja protege el cerebro','Subo el VT para mejorar el lavado de CO₂','Subo la PEEP a 12 para proteger el cerebro'],'Con buena perfusión, está hiperventilado. La vasoconstricción reduce el flujo cerebral.'],
+['¿Qué frecuencia estimas para una EtCO₂ de 40?',['Unas 13-14 rpm','Unas 24-26 rpm','Unas 18-19 rpm','Unas 6-8 rpm'],'20 × 27 ÷ 40 = 13,5. Reevalúa en unos minutos.'],
+['Al bajarlo del vehículo, la curva de EtCO₂ se aplana.',['Desplazamiento del tubo hasta demostrar lo contrario','Fallo del sensor: espero a que se recupere','Mejoría de la presión intracraneal','Exceso de sedación por el traslado'],'Primero D de DOPE. Mira tubo, tórax y conexiones, y comprueba el pulso.']]],
+['Trauma torácico','Mujer de 40 años, 165 cm, accidente de tráfico. Intubada, VT 360, 16 rpm, PEEP 5. Ppico pasa de 22 a 44 y Pplat de 16 a 36. TA 70/40, SpO₂ 84 %.',[
+['¿Qué te dice la relación entre presiones?',['Suben las dos: el pulmón o el tórax está rígido','Solo sube la resistencia: tubo o bronquios','Es una fuga del neumotaponamiento','Es un autodisparo por trigger sensible'],'La separación apenas cambia (6 → 8). El problema no es de resistencia.'],
+['¿Cuál es la sospecha y qué haces?',['Neumotórax a tensión: descompresión inmediata','Broncoespasmo: broncodilatador en el circuito','Mala adaptación: más sedación y relajación','SDRA: subo la PEEP y espero la respuesta'],'Trauma, presión positiva, hipotensión e hipoxia. No esperes confirmación si está en colapso. Quién y cómo descomprime depende de tu protocolo: tenlo resuelto antes y avisa a la vez.'],
+['Tras drenar, ¿qué es imprescindible?',['Medir Pplat otra vez y reexplorar en cada movimiento','Subir el VT a 10 ml/kg para reexpandir','Poner la PEEP a 15 de forma preventiva','Quitar la alarma de presión para que no moleste'],'El drenaje puede obstruirse o salirse durante el traslado.']]],
+['Neumonía grave','Varón de 60 años, 172 cm, intubado. VT 560, 14 rpm, PEEP 5, FiO₂ 100 %. SpO₂ 86 %, Pplat 34, TA 115/65.',[
+['¿Primer cambio?',['Bajo el VT a 6 ml/kg y subo la frecuencia','Subo el VT para mejorar la SpO₂','Bajo la PEEP a 0 para reducir la Pplat','Paso la I:E a 1:6 para vaciar mejor'],'Peso predicho 67,8 kg: 6 ml/kg son unos 410 ml. Está a 8,3 ml/kg y con Pplat alta.'],
+['Pplat ya en 25. SpO₂ 87 %. ¿Siguiente paso?',['Subo la PEEP de 2 en 2 vigilando la tensión','Subo la frecuencia a 35 para oxigenar más','Vuelvo al VT de 560 porque iba mejor','Bajo la FiO₂ para evitar toxicidad'],'La oxigenación se corrige con FiO₂, que ya está al máximo, y PEEP.'],
+['¿Qué debes evitar en el traslado?',['Desconexiones innecesarias del circuito','Mantener la cabeza elevada','Usar capnografía de forma continua','Repetir la medida de la Pplat'],'Cada desconexión pierde la PEEP y colapsa alvéolos.']]],
+['Post-PCR','Varón de 55 años, recupera pulso tras 14 minutos. Intubado, ventilado con balón a unas 30 rpm. SpO₂ sin lectura fiable, EtCO₂ 24, TA 95/60.',[
+['¿FiO₂ al conectar?',['100 % hasta tener una SpO₂ fiable y luego ajusto','40 % desde el inicio para evitar hiperoxia','21 % porque el oxígeno es dañino','100 % durante todo el traslado, sin cambios'],'Recomendación ERC/ESICM 2025: después, objetivo 94-98 %.'],
+['¿Qué frecuencia programas?',['10-14 rpm y busco normocapnia','30 rpm para mantener lo que llevaba','24 rpm para compensar la acidosis','6 rpm para reducir la presión torácica'],'La EtCO₂ de 24 mezcla hiperventilación y bajo gasto. Reevalúa tras ajustar.'],
+['En ruta, la EtCO₂ cae de 38 a 12 de golpe, con curva presente.',['Compruebo pulso: puede ser una nueva parada','Bajo la frecuencia a la mitad','Cambio el sensor de capnografía','Subo la PEEP y observo la evolución'],'Si llega curva, el tubo suele estar en su sitio: lo que ha caído es el gasto cardíaco.']]],
+['Dos en la ambulancia','Mujer de 81 años con neumonía, a 35 minutos del hospital. FR 38, SpO₂ 84 % con reservorio, TA 92/50, GCS 13. Vas con un técnico. Dudas si iniciar VMNI.',[
+['¿Qué haces?',['Consulto antes: es dudosa y tiene mal pronóstico con VMNI','Inicio VMNI y llamo si a los 30 minutos no mejora','Inicio VMNI con presiones altas para ganar tiempo','Traslado sin avisar porque el hospital está cerca'],'Hipoxemia de novo, tensión justa y conciencia alterada: tres predictores de fracaso. Mantén O₂ al máximo y pide decisión y apoyo ya.'],
+['¿Cuál es la mejor primera frase al médico coordinador?',['«Necesito decidir VMNI en una hipoxemia grave con 92 de sistólica»','«Te cuento, tengo aquí a una señora de 81 años que vive con su hija»','«La paciente está regular, ya te iré diciendo cómo evoluciona»','«¿Qué hago con esta paciente que satura mal desde ayer?»'],'Petición, gravedad y el dato que complica la decisión, en una frase.'],
+['Se acuerda CPAP 5. En marcha, la TA cae a 70/40 y se duerme.',['Retiro CPAP, balón, paramos y el técnico llama','Subo la CPAP a 10 y pido que acelere','Mantengo la CPAP porque es lo acordado','Bajo la FiO₂ y espero a la siguiente toma'],'Has llegado al límite de abandono. Lo acordado no obliga a continuar, y con balón necesitas las manos del técnico.']]]];
+const EX=[
+['¿Con qué se calcula el VT?',['Talla y sexo','Peso real','Edad y peso','Superficie corporal'],'El tamaño pulmonar depende de la talla.'],
+['SpO₂ baja sin causa mecánica. ¿Qué mandos tocas?',['FiO₂ y PEEP','VT e I:E','Frecuencia y trigger','Tplat y frecuencia'],'Son los de la oxigenación.'],
+['Sube la Ppico y la Pplat no cambia. ¿Dónde está el problema?',['En la resistencia: tubo o bronquios','En la rigidez: pulmón o pleura','En el suministro de oxígeno','En la batería externa'],'Sin flujo, la Pplat no refleja la resistencia.'],
+['¿Qué mide la pausa espiratoria?',['La PEEP total','La Pplat','La resistencia','El espacio muerto'],'Al restar la PEEP programada obtienes la auto-PEEP.'],
+['¿Cuánto tiempo está callada la alarma de desconexión al arrancar?',['60 segundos','5 segundos','17 segundos','5 minutos'],'Luego salta en un máximo de 17 s.'],
+['Sin introducir talla ni sexo, el modo de emergencia asume…',['Una mujer de 165 cm','Un hombre de 180 cm','Un adulto de 70 kg reales','El último paciente usado'],'Unos 455 ml a 8 ml/kg.'],
+['¿Cuándo repites las pruebas automáticas?',['Al cambiar circuito o válvula espiratoria','Solo en la revisión anual','Cada vez que cambias la FiO₂','Durante la ventilación del paciente'],'Se hacen con el circuito tapado y sin paciente.'],
+['Rango de presión de la toma de O₂ de alta:',['2,8 a 6 bar','0,5 a 1,5 bar','7 a 10 bar','15 a 20 bar'],'Por debajo de 2,8 bar avisa de suministro bajo.'],
+['En PSV/NIV del T60, PEEP 6 y PSV 10 dan una presión total de:',['16','10','4','6'],'La PSV se suma a la PEEP.'],
+['¿Quién NO es candidato a VMNI?',['Paciente en coma por ictus','EPOC con hipercapnia, despierto','EAP hipertenso y consciente','EPOC con FR 28 y sudoración'],'No protege la vía aérea.'],
+['Objetivo de SpO₂ en la EPOC con riesgo de hipercapnia:',['88-92 %','94-98 %','98-100 %','80-85 %'],'Guía BTS.'],
+['Objetivo de EtCO₂ en el TCE sin herniación:',['35-45 mmHg','25-30 mmHg','30-34 mmHg','50-55 mmHg'],'Por debajo de 35 se asocia a más mortalidad.'],
+['Lo más eficaz para reducir el atrapamiento:',['Bajar la frecuencia','Subir la PEEP','Subir la FiO₂','Aumentar el VT'],'Alarga cada espiración más que ningún otro cambio.'],
+['VT 480, Pplat 21, PEEP total 5. ¿Compliance?',['30 ml/cmH₂O','23 ml/cmH₂O','96 ml/cmH₂O','16 ml/cmH₂O'],'480 ÷ 16 = 30.'],
+['f 12 y EtCO₂ 60 en pulmón sano. ¿Frecuencia para 40?',['18 rpm','8 rpm','24 rpm','14 rpm'],'12 × 60 ÷ 40 = 18.'],
+['El paciente empeora y no sabes por qué:',['Desconecto y ventilo con balón al 100 %','Reinicio el ventilador conectado','Lanzo Auto alarmas','Cambio de modo hasta que mejore'],'Separas de golpe el fallo del equipo del fallo del paciente.'],
+['¿Por qué no usar VT Target en VMNI?',['Con fugas, el volumen medido no es el real','Porque consume demasiada batería','Porque solo funciona en lactantes','Porque desactiva el oxígeno'],'Es una advertencia expresa del manual.'],
+['Cetoacidosis intubada que respiraba a 34 rpm. ¿Qué evitas?',['Bajar mucho el volumen minuto','Usar una PEEP de 5','Medir la Pplat','Usar capnografía'],'Pierde la compensación y el pH se hunde.'],
+['Pplat 33 en SDRA con 8 ml/kg. ¿Qué haces?',['Bajo el VT hacia 6 ml/kg','Subo el VT a 10 ml/kg','Bajo la frecuencia a 8','Alargo la inspiración a 1:1'],'Y compenso con frecuencia si la CO₂ sube.'],
+['Shock hemorrágico, EtCO₂ 20 con 12 rpm. ¿Primera idea?',['Bajo gasto cardíaco','Hiperventilación','Broncoespasmo','Exceso de PEEP programada en 5'],'Poca sangre llega al pulmón, poca CO₂ sale.']];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ask=(q,id)=>`<div class="q" data-q="${id}"><p><b>${q[0]}</b></p><div class="ops">${shuf(q[1].map((o,i)=>[o,i])).map(o=>`<button data-i="${o[1]}">${o[0]}</button>`).join('')}</div><p class="fb" hidden aria-live="polite">${q[2]}</p></div>`;
+$('cases').innerHTML=CASES.map((c,i)=>`<article class="case"><h3>${c[0]}</h3><p class="lead">${c[1]}</p>${c[2].map((q,j)=>ask(q,i+'-'+j)).join('')}</article>`).join('');
+let hit=0,done=0;function exam(){hit=done=0;$('exam').innerHTML=shuf(EX).map((q,i)=>ask(q,'e'+i)).join('');sc()}
+function sc(){const b=get('best',0);$('score').textContent=(done?`Llevas ${hit} aciertos de ${done}. `:'')+(b?`Mejor resultado: ${b}/20.`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('.q button');if(!b)return;const q=b.closest('.q');q.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.i==='0')x.classList.add('g')});const ok=b.dataset.i==='0';if(!ok)b.classList.add('r');const f=q.querySelector('.fb');f.hidden=false;f.prepend((ok?'Correcto. ':'No. '));
+ if(q.dataset.q[0]==='e'){done++;if(ok)hit++;if(done===20&&hit>get('best',0))put('best',hit);sc()}});
+$('again').onclick=()=>{exam();scrollTo(0,document.querySelector('header').offsetHeight)};exam();
+
+/* competencias */
+const CK=['Monto el circuito, el filtro y la válvula espiratoria en menos de 2 minutos','Hago las pruebas automáticas e interpreto un fallo','Arranco el modo de emergencia con talla y sexo correctos','Programo VCV completo y ajusto alarmas en menos de 2 minutos','Mido Pplat con pausa inspiratoria y calculo driving pressure','Mido PEEP total con pausa espiratoria','Distingo problema de resistencia y de rigidez en un pulmón de prueba','Localizo desconexión, fuga y obstrucción provocadas por un compañero','Paso a balón en menos de 10 segundos ante un fallo','Inicio CPAP y PSV/NIV y coloco la mascarilla sin fuga relevante','Cambio la batería extraíble sin interrumpir la ventilación (en banco)','Cambio de botella de O₂ con el ventilador funcionando (en banco)','Calculo la autonomía de O₂ antes de salir','He revisado estos ajustes con mi dirección médica o referente','He completado al menos 5 usos reales supervisados','Transmito un caso al médico coordinador en menos de 45 segundos','He ensayado con mi técnico el reparto de tareas en conexión y deterioro'];
+const ck=new Set(get('ck',[]));$('ck').innerHTML=CK.map((c,i)=>`<li><label><input type="checkbox" id="k${i}" ${ck.has(i)?'checked':''}><span>${c}</span></label></li>`).join('');
+$('ck').onchange=e=>{const i=+e.target.id.slice(1);e.target.checked?ck.add(i):ck.delete(i);put('ck',[...ck])};
+
+/* calculadoras */
+const ids=['c-sex','c-h','c-l','c-bar','c-fi','c-vm','c-leak','c-v','c-pk','c-pp','c-pe'],cs=get('calc',{});ids.forEach(i=>{if(cs[i]!=null)$(i).value=cs[i];$(i).addEventListener('input',calc)});
+function calc(){const v=i=>parseFloat($(i).value),o={};ids.forEach(i=>o[i]=$(i).value);put('calc',o);
+ const h=v('c-h'),w=v('c-sex')+.91*(h-152.4);$('o-vt').textContent=h>=140&&h<=210?`Peso predicho ${n1(w)} kg. VT: ${r0(w*6)} ml (6), ${r0(w*7)} ml (7), ${r0(w*8)} ml (8 ml/kg).`:'Introduce una talla de adulto entre 140 y 210 cm.';
+ const L=v('c-l')*v('c-bar')*.8,fi=v('c-fi'),q=(v('c-vm')+(v('c-leak')||0)+5)*(fi-21)/79,mi=L/q;$('o-o2').textContent=!(fi>=21&&fi<=100)||!(L>0)||!(v('c-vm')>0)?'Revisa los datos: FiO₂ entre 21 y 100 %.':fi===21?'Con aire ambiente no gasta O₂.':`Unos ${n1(q)} l/min. Autonomía con reserva: ${Math.floor(mi/60)} h ${Math.floor(mi%60)} min.`;
+ const dp=v('c-pp')-v('c-pe');$('o-m').textContent=dp>0&&v('c-pk')>=v('c-pp')&&v('c-v')>0?`Driving pressure ${r0(dp)} cmH₂O. Compliance ${r0(v('c-v')/dp)} ml/cmH₂O. Ppico − Pplat: ${r0(v('c-pk')-v('c-pp'))}.`:'Revisa los datos: Ppico ≥ Pplat > PEEP total.'}
+calc();setMode(G.mode);go('act');say('Calcula el VT con la talla y ajusta las alarmas.');route(true);requestAnimationFrame(loop);
+}
+</script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"))</script><script>/* dentro de la app: cambiar de sección no añade pasos al botón atrás */if(top!==self)document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){e.preventDefault();location.replace(a.getAttribute("href"))}})</script></body></html>
