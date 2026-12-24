@@ -1,0 +1,7 @@
+-- 43.80 SVA-E · Fase 7 (24/12/2026, ya aplicada como migración fase7_rol_supervisor).
+-- Rol «supervisor»: lee todo lo que lee un usuario (más el resumen de horas en la app) y no puede modificar nada.
+--  · yo_aprobado() lo rechaza, y por ahí pasan todas las funciones de escritura. Una función nueva de escritura DEBE llamarla.
+--  · puede_escribir() protege la subida de fotos.
+--  · notif_lote() no le envía notificaciones.
+--  · Solo el administrador principal cambia roles: supervisor → administrador se hace en Más → Usuarios.
+--  · El SQL completo está en Supabase → Database → Migrations.

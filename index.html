@@ -230,7 +230,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_Tjj1j2pBRvK_lUKBYhnraA_PHKA6Tbm',
   MULTIEMERGENCIAS_URL: 'https://multiemergencias.ai.studio/',
   GRAFCAN_URL: 'https://visor.grafcan.es/',
-  VERSION: '0.6.3'
+  VERSION: '0.7.0'
 };
 </script>
 
@@ -459,6 +459,7 @@ function seedDemo() {
   p.filas.forEach(f => D.guardias.push({ id: ++D.seq, fecha: f.fecha, franja: f.franja, categoria: 'ENF', titular: f.titular }));
   ['Ana López', 'Bruno Díaz', 'Carla Ruiz', 'David Gil', 'Elena Mora', 'Fran Soto', 'Gema Vidal', 'Hugo Rey', 'Irene Paz', 'Javier Luna']
     .forEach((n, i) => D.usuarios.push({ nombre: n, categoria: 'ENF', externo: false, rol: i === 0 ? 'admin' : 'usuario', aprobado: true }));
+  D.usuarios.push({ nombre: 'Sonia Vera', categoria: 'ENF', externo: false, rol: 'supervisor', aprobado: true });
   hist(D, 'Ana López', 'Importa el cuadrante de enfermería del 01/11 al 30/11');
   // Ejemplos para que el tablón no aparezca vacío en la demo
   const g = (f, fr) => D.guardias.find(x => x.fecha === f && x.franja === fr).id;
@@ -582,7 +583,7 @@ const DemoStore = {
   save() { LS.set(this.key, this.D); },
   async load() { return clone(this.D); },
   me() { const n = LS.get('sva4380-demo-user') || 'Ana López'; return this.D.usuarios.find(u => u.nombre === n) || this.D.usuarios[0]; },
-  async run(fn, ...a) { const copy = clone(this.D); const r = core[fn](copy, this.me(), ...a); this.D = copy; this.save(); return r; },
+  async run(fn, ...a) { if (esSup(this.me())) throw new Error('Tu perfil es de supervisor: puedes consultarlo todo, pero no modificar nada.'); const copy = clone(this.D); const r = core[fn](copy, this.me(), ...a); this.D = copy; this.save(); return r; },
   reset() { LS.del(this.key); this.D = seedDemo(); this.save(); },
   async subirFoto(id, blob) { return await blobADataURL(blob); },
   async fotoUrls(paths) { const m = {}; paths.forEach(p => m[p] = p); return m; },
@@ -788,7 +789,7 @@ function descargar(nombre, contenido, tipo) {
 
 function chip(g, opts = {}) {
   const fr = FR[g.franja];
-  const mine = me() && g.titular === me().nombre;
+  const mine = me() && !esSup(me()) && g.titular === me().nombre;
   const of = ofertaAbiertaDe(S.D, g.id);
   if (!g.titular) {
     const lbl = g.franja === '24h' ? 'Día libre · externos' : fr.corto + ' libre · externos';
@@ -818,6 +819,8 @@ function nuevos(tipo) {
 function novedades() { return nuevos('avisos') + nuevos('incid'); }
 
 /* ================= VISTAS ================= */
+// Supervisor: ve todo y no modifica nada (el servidor rechaza cualquier acción suya)
+const esSup = u => !!u && u.rol === 'supervisor';
 function vInicio() {
   const u = me(), ahora = nowMin();
   const mias = S.D.guardias.filter(g => g.titular === u.nombre && rango(g)[1] > ahora).sort(sortG);
@@ -826,13 +829,19 @@ function vInicio() {
   const enCursoOtra = S.D.guardias.filter(g => { const r = rango(g); return r[0] <= ahora && ahora < r[1] && g.categoria !== u.categoria; });
   const mes = S.mes;
   const horas = S.D.guardias.filter(g => g.titular === u.nombre && g.fecha.startsWith(mes)).reduce((s, g) => s + FR[g.franja].dur, 0);
-  const abiertas = S.D.ofertas.filter(o => o.estado === 'abierta' && G(o.guardia_id) && G(o.guardia_id).categoria === u.categoria);
+  const abiertas = S.D.ofertas.filter(o => o.estado === 'abierta' && G(o.guardia_id) && (esSup(u) || G(o.guardia_id).categoria === u.categoria));
   const pendientes = misPropuestasRecibidas().length;
   const avAbiertos = (S.D.avisos || []).filter(a => a.estado === 'abierto');
   const urg = avAbiertos.filter(a => a.prioridad === 'urgente');
   let h = '<div class="stack"><div class="eyebrow">Hola, ' + esc(u.nombre.split(' ')[0]) + '</div>';
   if (urg.length) h += '<button class="banner" style="border:0;text-align:left;background:var(--accent-soft);color:var(--err)" data-tab-go="avisos"><b>' + urg.length + ' aviso' + (urg.length > 1 ? 's urgentes' : ' urgente') + ' abierto' + (urg.length > 1 ? 's' : '') + '</b> · ' + esc(urg[0].texto.slice(0, 70)) + (urg[0].texto.length > 70 ? '…' : '') + ' →</button>';
-  if (prox) {
+  if (esSup(u)) {
+    const hoy = hoyStr(), libres = S.D.guardias.filter(g => !g.titular && g.fecha >= hoy && g.fecha.startsWith(hoy.slice(0, 7))).length;
+    h += '<div class="hero"><div class="band"><div class="eyebrow" style="color:inherit;opacity:.8">Perfil de supervisor</div><div class="big">Consulta general</div><div>Puedes verlo todo, sin modificar nada</div></div>' +
+      '<div class="body"><div class="stat"><b class="mono">' + avAbiertos.length + '</b><span>avisos abiertos</span></div>' +
+      '<div class="stat"><b class="mono">' + abiertas.length + '</b><span>ofertas en el tablón</span></div>' +
+      '<div class="stat"><b class="mono">' + libres + '</b><span>turnos sin cubrir hasta fin de mes</span></div></div></div>';
+  } else if (prox) {
     const fr = FR[prox.franja];
     h += '<div class="hero"><div class="band ' + (prox.franja === '24h' ? '' : prox.franja) + '"><div class="eyebrow" style="color:inherit;opacity:.8">Tu próxima guardia</div>' +
       '<div class="big">' + esc(fechaLarga(prox.fecha)) + '</div><div class="mono">' + fr.label + ' · ' + fr.horario + '</div></div>' +
@@ -852,7 +861,7 @@ function vInicio() {
   h += '<div class="stack"><div class="row" style="justify-content:space-between"><h3>Tablón</h3><button class="btn ghost" data-tab-go="tablon">Ver todo</button></div>';
   h += abiertas.length ? '<p class="muted" style="margin:0">' + abiertas.length + ' guardia' + (abiertas.length > 1 ? 's' : '') + ' ofertada' + (abiertas.length > 1 ? 's' : '') + ' por compañeros.</p>' : '<p class="muted" style="margin:0">No hay ofertas abiertas.</p>';
   h += '</div>';
-  if (mias.length > 1) h += '<div class="stack"><h3>Tus siguientes guardias</h3><div class="days">' + mias.slice(1, 6).map(g => filaDia(g.fecha, [g])).join('') + '</div></div>';
+  if (mias.length > 1 && !esSup(u)) h += '<div class="stack"><h3>Tus siguientes guardias</h3><div class="days">' + mias.slice(1, 6).map(g => filaDia(g.fecha, [g])).join('') + '</div></div>';
   return h;
 }
 
@@ -866,14 +875,15 @@ function vCuadrante() {
   const u = me();
   let h = '<div class="monthbar"><button class="iconbtn" data-act="mes" data-d="-1" aria-label="Mes anterior">‹</button><h2>' + MESES[m - 1] + ' ' + y + '</h2><button class="iconbtn" data-act="mes" data-d="1" aria-label="Mes siguiente">›</button></div>';
   h += '<div class="seg" role="group" aria-label="Categoría"><button data-act="cat" data-v="ENF" aria-pressed="' + (S.cat === 'ENF') + '">Enfermería</button><button data-act="cat" data-v="TES" aria-pressed="' + (S.cat === 'TES') + '">TES</button></div>';
-  h += '<div class="seg" role="group" aria-label="Filtro"><button data-act="mias" data-v="0" aria-pressed="' + !S.soloMias + '">Todo</button><button data-act="mias" data-v="1" aria-pressed="' + S.soloMias + '">Solo mis guardias</button></div>';
+  if (esSup(u)) S.soloMias = false;
+  else h += '<div class="seg" role="group" aria-label="Filtro"><button data-act="mias" data-v="0" aria-pressed="' + !S.soloMias + '">Todo</button><button data-act="mias" data-v="1" aria-pressed="' + S.soloMias + '">Solo mis guardias</button></div>';
   const gs = S.D.guardias.filter(g => g.categoria === S.cat && g.fecha.startsWith(S.mes) && (!S.soloMias || g.titular === u.nombre));
   if (!gs.length) {
     h += '<div class="empty">' + (S.cat === 'TES' && !S.soloMias ? 'Aún no se ha cargado el cuadrante de TES de este mes.' : S.soloMias ? 'No tienes guardias este mes.' : 'No hay cuadrante cargado para este mes.') + '</div>';
     return h;
   }
   const libres = gs.filter(g => !g.titular).length;
-  if (!S.soloMias && libres) h += '<p class="muted" style="margin:0">' + libres + ' turno' + (libres > 1 ? 's' : '') + ' sin cubrir para externos. Toca cualquier guardia para ver opciones.</p>';
+  if (!S.soloMias && libres) h += '<p class="muted" style="margin:0">' + libres + ' turno' + (libres > 1 ? 's' : '') + ' sin cubrir para externos.' + (esSup(u) ? '' : ' Toca cualquier guardia para ver opciones.') + '</p>';
   const porDia = {};
   gs.sort(sortG).forEach(g => (porDia[g.fecha] = porDia[g.fecha] || []).push(g));
   h += '<div class="days">' + Object.keys(porDia).sort().map(f => filaDia(f, porDia[f])).join('') + '</div>';
@@ -889,8 +899,8 @@ function vTablon() {
   const u = me();
   const abiertas = S.D.ofertas.filter(o => o.estado === 'abierta' && G(o.guardia_id)).sort((a, b) => sortG(G(a.guardia_id), G(b.guardia_id)));
   let h = '<div class="stack"><h1>Tablón de cambios</h1><p class="muted" style="margin:0">Guardias que tus compañeros quieren ceder o cambiar. Un cambio vale en cuanto lo aceptan las dos partes y queda registrado.</p></div>';
-  if (S.offline) h += '<div class="banner">Sin conexión: puedes consultar el tablón, pero para ofertar o aceptar necesitas cobertura.</div>';
-  if (!abiertas.length) h += '<div class="empty">No hay ofertas abiertas. Para ofertar una guardia tuya, tócala en el cuadrante.</div>';
+  if (S.offline && !esSup(u)) h += '<div class="banner">Sin conexión: puedes consultar el tablón, pero para ofertar o aceptar necesitas cobertura.</div>';
+  if (!abiertas.length) h += '<div class="empty">No hay ofertas abiertas.' + (esSup(u) ? '' : ' Para ofertar una guardia tuya, tócala en el cuadrante.') + '</div>';
   else h += '<div class="stack">' + abiertas.map(o => tarjetaOferta(o, u)).join('') + '</div>';
   const hist = S.D.historial.slice(0, 15);
   h += '<div class="stack"><h3>Movimientos recientes</h3>' + (hist.length ? '<div class="card list">' + hist.map(x => '<div class="it"><div style="flex:1;min-width:0"><div>' + esc(x.texto) + '</div><div class="muted" style="font-size:13px">' + esc(x.actor) + ' · ' + hace(x.creado) + '</div></div></div>').join('') + '</div>' : '<p class="muted">Sin movimientos.</p>') + '</div>';
@@ -905,7 +915,9 @@ function tarjetaOferta(o, u) {
     '<span class="badge ' + (o.tipo === 'cesion' ? 'ces' : 'cam') + '">' + (o.tipo === 'cesion' ? 'La cede' : 'La cambia') + '</span></div>';
   if (o.nota) h += '<div class="note">' + esc(o.nota) + '</div>';
   const dis = S.offline ? ' disabled' : '';
-  if (mia) {
+  if (esSup(u)) {
+    if (o.tipo === 'cambio') h += props.length ? '<div class="stack"><div class="eyebrow">Propuestas recibidas</div>' + props.map(p => '<div><b>' + esc(p.proponente) + '</b> ofrece su <b>' + esc(descG(G(p.guardia_id))) + '</b></div>').join('') + '</div>' : '<p class="muted" style="margin:0">Aún no hay propuestas.</p>';
+  } else if (mia) {
     if (o.tipo === 'cambio') {
       h += props.length ? '<div class="stack"><div class="eyebrow">Propuestas recibidas</div>' + props.map(p => {
         const pg = G(p.guardia_id);
@@ -944,7 +956,7 @@ function vAvisos() {
   const nInc = nuevos('incid');
   let h = '<div class="seg" role="group"><button data-act="avSeg" data-v="avisos" aria-pressed="' + (S.avisosSeg === 'avisos') + '">Material y averías' + (abiertos.length ? ' (' + abiertos.length + ')' : '') + (S.avisosSeg !== 'avisos' && nuevos('avisos') ? ' <span class="nuevo">' + nuevos('avisos') + '</span>' : '') + '</button><button data-act="avSeg" data-v="incid" aria-pressed="' + (S.avisosSeg === 'incid') + '">Incidencias de turno' + (nInc ? ' <span class="nuevo">' + nInc + (nInc === 1 ? ' nueva' : ' nuevas') + '</span>' : '') + '</button></div>';
   if (S.avisosSeg === 'avisos') {
-    h += '<button class="btn primary block" data-act="nuevoAviso">+ Nuevo aviso</button>';
+    if (!esSup(u)) h += '<button class="btn primary block" data-act="nuevoAviso">+ Nuevo aviso</button>';
     colaAv.forEach(x => { h += '<div class="card aviso' + (x.datos.prioridad === 'urgente' ? ' urgente' : '') + '"><div class="row"><span class="badge pend">Pendiente de enviar</span><span class="badge">' + TIPO_AV[x.datos.tipo] + '</span></div><div>' + esc(x.datos.texto) + '</div></div>'; });
     if (!abiertos.length && !colaAv.length) h += '<div class="empty">No hay avisos abiertos. Todo en orden.</div>';
     h += abiertos.map(a => tarjetaAviso(a, u)).join('');
@@ -953,11 +965,11 @@ function vAvisos() {
       if (S.verResueltos) h += resueltos.map(a => tarjetaAviso(a, u)).join('');
     }
   } else {
-    h += '<button class="btn primary block" data-act="nuevaInc">+ Nueva incidencia</button>';
+    if (!esSup(u)) h += '<button class="btn primary block" data-act="nuevaInc">+ Nueva incidencia</button>';
     colaInc.forEach(x => { h += '<div class="card stack"><span class="badge pend" style="align-self:flex-start">Pendiente de enviar</span><div>' + esc(x.datos.texto) + '</div></div>'; });
     if (!inc.length && !colaInc.length) h += '<div class="empty">No hay incidencias en los últimos 60 días.</div>';
     h += inc.map(i => {
-      const puede = u.rol === 'admin' || (i.autor === u.nombre && Date.now() - new Date(i.creado).getTime() < 86400000);
+      const puede = u.rol === 'admin' || (!esSup(u) && i.autor === u.nombre && Date.now() - new Date(i.creado).getTime() < 86400000);
       return '<div class="card stack"><div class="row" style="justify-content:space-between"><b>' + esc(fechaLarga(i.fecha)) + (i.franja ? ' · ' + FR[i.franja].corto : '') + '</b>' +
         (puede ? '<button class="btn ghost" style="min-height:36px;padding:6px 10px" data-act="borrarInc" data-id="' + i.id + '">Borrar</button>' : '') + '</div>' +
         '<div style="white-space:pre-wrap">' + esc(i.texto) + '</div>' + fotoHtml(i.foto) + '<div class="meta">' + esc(i.autor) + ' · ' + fechaHora(i.creado) + '</div></div>';
@@ -973,7 +985,7 @@ function tarjetaAviso(a, u) {
     '<div class="meta">' + esc(a.autor) + ' · ' + fechaHora(a.creado) + '</div>';
   if (a.estado === 'resuelto') h += '<div class="note">Resuelto por <b>' + esc(a.resuelto_por) + '</b> · ' + fechaHora(a.resuelto_en) + (a.resolucion ? '<br>' + esc(a.resolucion) : '') + '</div>';
   else if (a.resolucion) h += '<div class="meta">' + esc(a.resolucion) + '</div>';
-  h += '<div class="row">' + (a.estado === 'abierto' ? '<button class="btn ok" data-act="resolverSheet" data-id="' + a.id + '"' + dis + '>Marcar resuelto</button>' : '<button class="btn ghost" data-act="reabrir" data-id="' + a.id + '"' + dis + '>Reabrir</button>') +
+  if (!esSup(u)) h += '<div class="row">' + (a.estado === 'abierto' ? '<button class="btn ok" data-act="resolverSheet" data-id="' + a.id + '"' + dis + '>Marcar resuelto</button>' : '<button class="btn ghost" data-act="reabrir" data-id="' + a.id + '"' + dis + '>Reabrir</button>') +
     (u.rol === 'admin' ? '<button class="btn ghost" data-act="borrarAviso" data-id="' + a.id + '"' + dis + '>Borrar</button>' : '') + '</div>';
   return h + '</div>';
 }
@@ -993,9 +1005,10 @@ function vMas() {
     '<button class="mi" data-act="perf"><div><b>Guía Rápida de Perfusión</b><div class="sub">Diluciones y ritmos con jeringa de 50 mL. <b style="color:var(--warn)">Borrador pendiente de validación por Farmacia</b>.</div></div><span class="arr">›</span></button>' +
     '<button class="mi" data-act="vent"><div><b>Ventilación con el Monnal T60</b><div class="sub">Curso y simulador: volumen control, CPAP y BiPAP. <b style="color:var(--warn)">Versión de prueba para detectar fallos. Sin validar, no usar con pacientes</b>.</div></div><span class="arr">›</span></button>' +
     '<a href="' + esc(CONFIG.GRAFCAN_URL) + '" target="_blank" rel="noopener"><div><b>Visor GRAFCAN</b><div class="sub">Mapas de Canarias: callejero, ortofoto y búsqueda de direcciones. Se abre en el navegador.</div></div><span class="arr">↗</span></a>' +
-    '<button class="mi" data-act="ics"><div><b>Añadir mis guardias al calendario</b><div class="sub">Descarga un archivo para Google Calendar o el calendario del iPhone</div></div><span class="arr">↓</span></button>' +
+    (esSup(u) ? '' : '<button class="mi" data-act="ics"><div><b>Añadir mis guardias al calendario</b><div class="sub">Descarga un archivo para Google Calendar o el calendario del iPhone</div></div><span class="arr">↓</span></button>') +
     '</div>';
-  h += tarjetaNotif();
+  if (!esSup(u)) h += tarjetaNotif();
+  else h += '<div class="stack"><h3>Supervisión</h3><div class="card menu"><button class="mi" data-act="sub" data-v="horas"><div><b>Resumen de horas</b><div class="sub">Guardias y horas por persona y mes</div></div><span class="arr">›</span></button></div></div>';
   if (u.rol === 'admin') {
     h += '<div class="stack"><h3>Administración</h3><div class="card menu">' +
       '<button class="mi" data-act="importSheet"><div><b>Importar cuadrante</b><div class="sub">Pega las celdas desde Excel o sube el .xlsx</div></div><span class="arr">›</span></button>' +
@@ -1008,7 +1021,7 @@ function vMas() {
     h += '<label class="f" style="padding:6px 0">Probar la demo como…<select id="demoUser">' + S.D.usuarios.map(x => '<option' + (x.nombre === u.nombre ? ' selected' : '') + '>' + esc(x.nombre) + '</option>').join('') + '</select></label>' +
       '<button class="mi" data-act="resetDemo"><div><b>Reiniciar datos de la demo</b><div class="sub">Vuelve al cuadrante de noviembre original</div></div></button>';
   } else {
-    h += '<div style="padding:10px 0"><b>' + esc(u.nombre) + '</b><div class="sub muted">' + (u.categoria === 'ENF' ? 'Enfermería' : 'TES') + (u.externo ? ' · externo' : '') + (u.propietario ? ' · administrador principal' : u.rol === 'admin' ? ' · administrador' : '') + '</div></div>' +
+    h += '<div style="padding:10px 0"><b>' + esc(u.nombre) + '</b><div class="sub muted">' + (esSup(u) ? 'Supervisor · solo consulta' : (u.categoria === 'ENF' ? 'Enfermería' : 'TES') + (u.externo ? ' · externo' : '')) + (u.propietario ? ' · administrador principal' : u.rol === 'admin' ? ' · administrador' : '') + '</div></div>' +
       '<button class="mi" data-act="passSheet"><div><b>Cambiar mi contraseña</b></div><span class="arr">›</span></button>' +
       '<button class="mi" data-act="logout"><div><b>Cerrar sesión</b></div></button>';
   }
@@ -1175,7 +1188,7 @@ function vHoras() {
 function sheetGuardia(id) {
   const g = G(id), u = me(), fr = FR[g.franja];
   const of = ofertaAbiertaDe(S.D, g.id);
-  const mia = g.titular === u.nombre;
+  const mia = !esSup(u) && g.titular === u.nombre;
   let h = '<div class="eyebrow">' + (g.categoria === 'ENF' ? 'Enfermería' : 'TES') + ' · ' + fr.label + '</div><h2>' + esc(fechaLarga(g.fecha)) + ' · <span class="mono">' + fr.horario + '</span></h2>';
   h += '<p style="margin:0">' + (g.titular ? 'Titular: <b>' + esc(g.titular) + '</b>' : '<b>Sin cubrir.</b> ' + (g.franja === '24h' ? 'Se oferta a externos como 24 h o como dos turnos de 12 h.' : 'Se oferta a externos.')) + '</p>';
   const dis = S.offline ? ' disabled' : '';
@@ -1197,7 +1210,7 @@ function sheetGuardia(id) {
     if (otra && otra.titular === g.titular && !of && !ofertaAbiertaDe(S.D, otra.id))
       h += '<button class="btn ghost block" data-act="unir" data-id="' + g.id + '"' + dis + '>Volver a unir en una guardia de 24 h</button>';
   }
-  if (fase2() && g.titular && rango(g)[0] <= nowMin()) h += '<button class="btn block" data-act="nuevaInc" data-id="' + g.id + '">Anotar incidencia de este turno</button>';
+  if (!esSup(u) && fase2() && g.titular && rango(g)[0] <= nowMin()) h += '<button class="btn block" data-act="nuevaInc" data-id="' + g.id + '">Anotar incidencia de este turno</button>';
   if (u.rol === 'admin') {
     const nombres = [...new Set(S.D.guardias.filter(x => x.categoria === g.categoria).map(x => x.titular).filter(Boolean))].sort();
     h += '<div class="stack"><div class="eyebrow">Administración</div><label class="f">Asignar a<input type="text" id="asigNombre" list="nombres" value="' + esc(g.titular || '') + '" placeholder="Nombre y apellido, o Externo"></label><datalist id="nombres">' + nombres.map(n => '<option value="' + esc(n) + '">').join('') + '<option value="Externo"></datalist>' +
@@ -1249,7 +1262,7 @@ function sheetImport() {
 function sheetUsuarios() {
   const yo = me();
   let h = '<div class="eyebrow">Administración</div><h2>Usuarios</h2><p class="muted" style="margin:0">El nombre debe coincidir exactamente con el del cuadrante para que cada uno vea sus guardias.' +
-    (yo.propietario ? ' Solo tú puedes nombrar o quitar administradores.' : '') + '</p>';
+    (yo.propietario ? ' Solo tú puedes cambiar los roles.<br><b>Supervisor</b>: lo ve todo, incluidas las horas, y no modifica nada; no recibe notificaciones. <b>Administrador</b>: gestiona cuadrantes, usuarios y contenidos.' : '') + '</p>';
   h += S.D.usuarios.map(x => {
     // El servidor aplica estas mismas reglas; aquí solo se ocultan los botones que no van a funcionar
     if (x.id !== yo.id && !yo.propietario && (x.propietario || x.rol === 'admin'))
@@ -1257,7 +1270,7 @@ function sheetUsuarios() {
     const rolFijo = x.propietario || !yo.propietario;
     return '<div class="card stack" data-uid="' + esc(x.id) + '"><label class="f">Nombre<input type="text" class="u-nombre" value="' + esc(x.nombre) + '"></label>' +
       '<div class="row"><select class="u-cat" style="flex:1"><option value="ENF"' + (x.categoria === 'ENF' ? ' selected' : '') + '>Enfermería</option><option value="TES"' + (x.categoria === 'TES' ? ' selected' : '') + '>TES</option></select>' +
-      '<select class="u-rol" style="flex:1"' + (rolFijo ? ' disabled' : '') + '><option value="usuario"' + (x.rol === 'usuario' ? ' selected' : '') + '>Usuario</option><option value="admin"' + (x.rol === 'admin' ? ' selected' : '') + '>' + (x.propietario ? 'Admin. principal' : 'Administrador') + '</option></select></div>' +
+      '<select class="u-rol" style="flex:1"' + (rolFijo ? ' disabled' : '') + '><option value="usuario"' + (x.rol === 'usuario' ? ' selected' : '') + '>Usuario</option><option value="supervisor"' + (x.rol === 'supervisor' ? ' selected' : '') + '>Supervisor</option><option value="admin"' + (x.rol === 'admin' ? ' selected' : '') + '>' + (x.propietario ? 'Admin. principal' : 'Administrador') + '</option></select></div>' +
       '<label class="check"><input type="checkbox" class="u-ext"' + (x.externo ? ' checked' : '') + '> Externo</label>' +
       '<div class="row"><button class="btn ' + (x.aprobado ? 'ghost' : 'primary') + '" style="flex:1" data-act="guardarUsr" data-ap="1">' + (x.aprobado ? 'Guardar' : 'Aprobar acceso') + '</button>' +
       (x.aprobado && x.id !== yo.id ? '<button class="btn ghost" style="flex:1" data-act="guardarUsr" data-ap="0">Quitar acceso</button>' : '') + '</div>' +
