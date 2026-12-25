@@ -5,3 +5,4 @@
 --  · programar_disponibles() (pg_cron, cada 10 min): día 5 y día 10 a las 10:00 a quien no los ha enviado; día 11 a las 9:00 a administradores y supervisores.
 --  · El supervisor puede activar sus notificaciones (yo_lector), pero sigue sin poder modificar datos.
 --  · El SQL completo está en Supabase → Database → Migrations.
+--  · Fase 9 (fase9_sin_guardias, 25/12/2026): perfiles.sin_guardias + marcar_sin_guardias(): a esa persona no se le piden disponibles.

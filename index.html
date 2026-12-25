@@ -239,7 +239,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_Tjj1j2pBRvK_lUKBYhnraA_PHKA6Tbm',
   MULTIEMERGENCIAS_URL: 'https://multiemergencias.ai.studio/',
   GRAFCAN_URL: 'https://visor.grafcan.es/',
-  VERSION: '0.8.1'
+  VERSION: '0.8.2'
 };
 </script>
 
@@ -493,7 +493,7 @@ function mesMas(m, n) { const [y, k] = m.split('-').map(Number), i = y * 12 + k 
 function mesLargo(m) { return MESES[+m.slice(5) - 1] + ' ' + m.slice(0, 4); }
 function diasMes(m) { const [y, k] = m.split('-').map(Number); return new Date(Date.UTC(y, k, 0)).getUTCDate(); }
 function dispPlazo(hoy) { const d = +hoy.slice(8); return { mes: mesMas(hoy.slice(0, 7), 1), dia: d, abierto: d <= DISP_CIERRE }; }
-function pideDisp(D, u) { return !!u && u.categoria === 'ENF' && u.rol !== 'supervisor' && (u.rol === 'usuario' || D.guardias.some(g => g.titular === u.nombre)); }
+function pideDisp(D, u) { return !!u && u.categoria === 'ENF' && u.rol !== 'supervisor' && !u.sin_guardias && (u.rol === 'usuario' || D.guardias.some(g => g.titular === u.nombre)); }
 Object.assign(core, {
   guardarDisp(D, me, mes, dias) {
     asegurar(D);
@@ -682,7 +682,7 @@ const SupaStore = {
       asignar: () => this.rpc('asignar_guardia', { p_guardia: a[0], p_nombre: a[1] || null }),
       dividir: () => this.rpc('dividir_guardia', { p_guardia: a[0] }),
       unir: () => this.rpc('unir_guardia', { p_guardia: a[0] }),
-      aprobar: () => this.rpc('gestionar_usuario', a[0]),
+      aprobar: async () => { const { p_sin_guardias, ...d } = a[0]; await this.rpc('gestionar_usuario', d); if (p_sin_guardias !== undefined) await this.rpc('marcar_sin_guardias', { p_id: d.p_id, p_valor: p_sin_guardias }); },
       crearAviso: () => this.rpc('crear_aviso', { p_client: a[0].client_id, p_tipo: a[0].tipo, p_prioridad: a[0].prioridad, p_texto: a[0].texto, p_foto: a[0].foto || null }),
       resolverAviso: () => this.rpc('resolver_aviso', { p_id: a[0], p_nota: a[1] || '' }),
       reabrirAviso: () => this.rpc('reabrir_aviso', { p_id: a[0] }),
@@ -1453,6 +1453,7 @@ function sheetUsuarios() {
       '<div class="row"><select class="u-cat" style="flex:1"><option value="ENF"' + (x.categoria === 'ENF' ? ' selected' : '') + '>Enfermería</option><option value="TES"' + (x.categoria === 'TES' ? ' selected' : '') + '>TES</option></select>' +
       '<select class="u-rol" style="flex:1"' + (rolFijo ? ' disabled' : '') + '><option value="usuario"' + (x.rol === 'usuario' ? ' selected' : '') + '>Usuario</option><option value="supervisor"' + (x.rol === 'supervisor' ? ' selected' : '') + '>Supervisor</option><option value="admin"' + (x.rol === 'admin' ? ' selected' : '') + '>' + (x.propietario ? 'Admin. principal' : 'Administrador') + '</option></select></div>' +
       '<label class="check"><input type="checkbox" class="u-ext"' + (x.externo ? ' checked' : '') + '> Externo</label>' +
+      (x.categoria === 'ENF' && x.rol !== 'supervisor' ? '<label class="check"><input type="checkbox" class="u-sing"' + (x.sin_guardias ? ' checked' : '') + '> No hace guardias por ahora (no se le piden disponibles)</label>' : '') +
       '<div class="row"><button class="btn ' + (x.aprobado ? 'ghost' : 'primary') + '" style="flex:1" data-act="guardarUsr" data-ap="1">' + (x.aprobado ? 'Guardar' : 'Aprobar acceso') + '</button>' +
       (x.aprobado && x.id !== yo.id ? '<button class="btn ghost" style="flex:1" data-act="guardarUsr" data-ap="0">Quitar acceso</button>' : '') + '</div>' +
       (x.id !== yo.id ? '<button class="btn ghost" data-act="tempPass">Generar contraseña temporal</button>' : '') + '</div>';
@@ -1756,7 +1757,7 @@ document.addEventListener('click', async ev => {
     case 'usuariosSheet': S.sheet = { t: 'usuarios' }; return renderSheet();
     case 'guardarUsr': {
       const c = b.closest('[data-uid]');
-      return accion('aprobar', [{ p_id: c.dataset.uid, p_nombre: c.querySelector('.u-nombre').value.trim(), p_categoria: c.querySelector('.u-cat').value, p_externo: c.querySelector('.u-ext').checked, p_rol: c.querySelector('.u-rol').value, p_aprobado: b.dataset.ap === '1' }], 'Usuario actualizado');
+      return accion('aprobar', [{ p_id: c.dataset.uid, p_nombre: c.querySelector('.u-nombre').value.trim(), p_categoria: c.querySelector('.u-cat').value, p_externo: c.querySelector('.u-ext').checked, p_rol: c.querySelector('.u-rol').value, p_aprobado: b.dataset.ap === '1', p_sin_guardias: (c.querySelector('.u-sing') || {}).checked }], 'Usuario actualizado');
     }
     case 'tempPass': {
       const c = b.closest('[data-uid]'), u = S.D.usuarios.find(x => String(x.id) === c.dataset.uid);
