@@ -239,7 +239,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_Tjj1j2pBRvK_lUKBYhnraA_PHKA6Tbm',
   MULTIEMERGENCIAS_URL: 'https://multiemergencias.ai.studio/',
   GRAFCAN_URL: 'https://visor.grafcan.es/',
-  VERSION: '0.8.0'
+  VERSION: '0.8.1'
 };
 </script>
 
@@ -1279,7 +1279,9 @@ function vDispAdm() {
   const fs = S.dispRes.filas, si = fs.filter(f => f.enviado), no = fs.filter(f => !f.enviado);
   const cerrado = mes < pz.mes || !pz.abierto;
   h += '<div class="card stack"><div><b class="mono" style="font-size:24px">' + si.length + ' de ' + fs.length + '</b> <span class="muted">los han enviado</span></div><div class="muted">' + (cerrado ? 'Plazo cerrado.' : 'Plazo abierto hasta el día 10. El Excel aún puede cambiar.') + '</div>' +
-    '<button class="btn primary block" data-act="dispExcel"' + (S.offline ? ' disabled' : '') + '>Descargar Excel</button></div>';
+    '<button class="btn primary block" data-act="dispExcel"' + (S.offline ? ' disabled' : '') + '>Descargar Excel</button>' +
+    '<button class="btn block" data-act="dispCopiar"' + (si.length ? '' : ' disabled') + '>Copiar para el planning</button>' +
+    '<p class="muted" style="margin:0;font-size:14px">Para pegarlo: en el Excel del planning abre la pestaña de ' + mesLargo(mes) + ', haz clic en la celda <b>H10</b> (Observaciones internas) y pega. Sustituye lo que haya escrito en esa columna.</p></div>';
   if (no.length) h += '<div class="stack"><h3>Sin enviar (' + no.length + ')</h3><div class="card">' + no.map(f => esc(f.nombre)).join(' · ') + '</div></div>';
   if (si.length) h += '<div class="stack"><h3>Enviados (' + si.length + ')</h3><div class="tablewrap"><table><thead><tr><th>Nombre</th><th class="num">Días</th><th>Enviado</th></tr></thead><tbody>' +
     si.map(f => { const n = Object.keys(f.dias).length; return '<tr><td>' + esc(f.nombre) + (f.externo ? ' <span class="muted">(ext.)</span>' : '') + '</td><td class="num">' + (n || 'Ninguno') + '</td><td>' + fechaHora(f.actualizado) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
@@ -1287,6 +1289,16 @@ function vDispAdm() {
   return h;
 }
 const cargarExcel = () => cargarExcel.p || (cargarExcel.p = cargarScript('vendor/exceljs.min.js').catch(e => { cargarExcel.p = null; throw e; }));
+// Una línea por día, para pegar en la columna «Observaciones internas» del planning del SUC (fila 10 = día 1).
+// Nunca deja líneas vacías: así ninguna fila se descuadra al pegar.
+function textoPlanning(mes, filas) {
+  const orden = filas.filter(f => f.dias).sort((a, b) => (a.externo - b.externo) || a.nombre.localeCompare(b.nombre, 'es')), out = [];
+  for (let i = 1; i <= diasMes(mes); i++) {
+    const f = mes + '-' + String(i).padStart(2, '0');
+    out.push([['C', 'Cualquier turno'], ['24h', '24 h'], ['D', 'Diurno'], ['N', 'Nocturno']].map(([k, t]) => { const n = orden.filter(x => x.dias[f] === k).map(x => x.nombre); return n.length ? t + ': ' + n.join(', ') : ''; }).filter(Boolean).join(' / ') || 'Sin disponibles');
+  }
+  return out.join('\r\n');
+}
 async function excelDisp(mes, filas) {
   await cargarExcel();
   const wb = new ExcelJS.Workbook(), nd = diasMes(mes), F = i => mes + '-' + String(i).padStart(2, '0');
@@ -1842,6 +1854,11 @@ document.addEventListener('click', async ev => {
       return;
     }
     case 'dispRecargar': S.dispErr = ''; S.dispRes = null; return render();
+    case 'dispCopiar': {
+      try { await navigator.clipboard.writeText(textoPlanning(S.dispRes.mes, S.dispRes.filas)); toast('Copiado. Pégalo en la celda H10 de ' + mesLargo(S.dispRes.mes)); }
+      catch (e) { toast('No se pudo copiar. Prueba desde el ordenador.'); }
+      return;
+    }
     case 'dispExcel': {
       const m = S.dispMes, t = b.textContent; b.disabled = true; b.textContent = 'Preparando…';
       try { const filas = await Store.resumenDisp(m); await entregarArchivo('Disponibles_enfermeria_4380_' + m + '.xlsx', await excelDisp(m, filas)); }
