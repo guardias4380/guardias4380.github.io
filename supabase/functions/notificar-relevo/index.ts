@@ -40,8 +40,8 @@ Deno.serve(async (req: Request) => {
     const prueba = items.every(i => i.texto.startsWith("Notificación de prueba"));
     const disp = items.find(i => i.seccion === "disp"), dispAdm = items.find(i => i.seccion === "dispadm");
     const titulo = prueba ? "43.80 SVA-E"
-      : dispAdm && n === 1 ? "Disponibles de enfermería listos"
-      : disp && n === 1 ? (disp.texto.startsWith("Hoy") ? "Último día para tus disponibles" : "Envía tus disponibles")
+      : dispAdm && n === 1 ? (dispAdm.texto.includes("fuera de plazo a") ? "Disponible fuera de plazo" : "Disponibles de enfermería listos")
+      : disp && n === 1 ? (disp.texto.includes("sin cubrir:") || disp.texto.startsWith("Días sin cubrir") ? "Guardias sin cubrir" : "Envía tus disponibles")
       : disp || dispAdm ? "Novedades en la 43.80"
       : soloTablon ? (n > 1 ? n + " guardias nuevas en el tablón" : "Nueva guardia en el tablón")
       : hayTablon ? "Novedades en la 43.80"

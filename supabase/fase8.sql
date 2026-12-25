@@ -6,3 +6,6 @@
 --  · El supervisor puede activar sus notificaciones (yo_lector), pero sigue sin poder modificar datos.
 --  · El SQL completo está en Supabase → Database → Migrations.
 --  · Fase 9 (fase9_sin_guardias, 25/12/2026): perfiles.sin_guardias + marcar_sin_guardias(): a esa persona no se le piden disponibles.
+--  · Fase 10 (fase10_disponibles_fijos_externos, 25/12/2026) sustituye el calendario anterior:
+--    día 1 (10:00) se piden a los fijos · día 5 (10:00) recordatorio a fijos sin enviar · día 5 (20:00) a externos, los días sin ningún fijo
+--    · día 10 (20:00) cierre y aviso a todos con lo descubierto; después solo se admiten esos huecos, marcados en disponibles.tarde · día 11 (9:00) a responsables.
