@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "2.3.0-borrador",
+    "version": "2.4.0-borrador",
     "estado": "BORRADOR — NO VALIDADO",
     "fechaGeneracion": "2026-12-27",
     "fechaAprobacion": null,
@@ -12,7 +12,7 @@
     "resolucionBomba": 0.1,
     "usoPrevisto": "Herramienta de apoyo a la preparación de perfusiones en pacientes ADULTOS por personal sanitario del SUC. NO sustituye a la prescripción facultativa ni a la ficha técnica. Requiere verificación por un segundo profesional antes de la administración. NO válida para pacientes pediátricos ni de peso inferior a 30 kg.",
     "notas": [
-      "Campo 'referencia' pendiente de cumplimentar por Farmacia para cada fármaco.",
+      "Campo 'referencia': qué se ha contrastado y con qué fuente. Vacío = sin contrastar, pendiente de Farmacia.",
       "Los registros con estado 'revisar' requieren decisión expresa de Farmacia antes de la aprobación."
     ]
   },
@@ -55,23 +55,23 @@
       "modos": [
         {
           "nombre": "Sedación",
-          "min": 1,
-          "max": 6,
+          "min": 0.3,
+          "max": 4,
           "unidad": "mg/kg/h"
         }
       ],
       "pesoDosificacion": "magro",
       "estabilidad": "Administrar en las 12 h siguientes a la carga de la jeringa. Desechar restos.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "Hipotensión dosis-dependiente. Reducir dosis en ancianos e inestabilidad hemodinámica.",
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 64868 y 60744: sedación 0,3–4 mg/kg/h. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Hipotensión dosis-dependiente. Reducir dosis en ancianos e inestabilidad hemodinámica. Sedación continua: no pasar de 4 mg/kg/h (riesgo de síndrome de infusión de propofol).",
       "alertas": [
         "bombaICC"
       ],
-      "contraindicaciones": "Alergia al huevo o soja",
+      "contraindicaciones": "Alergia a la soja o al cacahuete; precaución si alergia al huevo",
       "incompatibilidades": null,
-      "estado": "ok",
-      "notaRevision": null,
+      "estado": "corregido",
+      "notaRevision": "v2.4.0: rango de sedación de 1–6 a 0,3–4 mg/kg/h; alergias corregidas (soja/cacahuete).",
       "ampollasBase": 1,
       "dosisPorAmp": 500,
       "volPorAmp": 50,
@@ -102,11 +102,11 @@
           },
           "habitual": {
             "min": 2,
-            "max": 5
+            "max": 4
           },
           "objetivo": "Cese de las crisis.",
           "nota": "Bolo previo 1–2 mg/kg.",
-          "alarma": "Más de 5 mg/kg/h: riesgo de síndrome de infusión de propofol.",
+          "alarma": "No pasar de 4 mg/kg/h: riesgo de síndrome de infusión de propofol. Si persisten las crisis, consultar.",
           "referencia": "Neurocritical Care Society 2012"
         }
       ]
@@ -149,23 +149,23 @@
       "modos": [
         {
           "nombre": "Sedación",
-          "min": 1,
-          "max": 6,
+          "min": 0.3,
+          "max": 4,
           "unidad": "mg/kg/h"
         }
       ],
       "pesoDosificacion": "magro",
       "estabilidad": "Preparar de forma aséptica. Desechar restos.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "Hipotensión dosis-dependiente. Reducir dosis en ancianos e inestabilidad hemodinámica.",
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 64868 y 60744: sedación 0,3–4 mg/kg/h. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Hipotensión dosis-dependiente. Reducir dosis en ancianos e inestabilidad hemodinámica. Sedación continua: no pasar de 4 mg/kg/h (riesgo de síndrome de infusión de propofol). Alguna marca desaconseja el bolo con el 2 %: para bolos, mejor el 1 %.",
       "alertas": [
         "bombaICC"
       ],
-      "contraindicaciones": "Alergia al huevo o soja",
+      "contraindicaciones": "Alergia a la soja o al cacahuete; precaución si alergia al huevo",
       "incompatibilidades": null,
-      "estado": "ok",
-      "notaRevision": null,
+      "estado": "corregido",
+      "notaRevision": "v2.4.0: rango de sedación de 1–6 a 0,3–4 mg/kg/h; alergias corregidas (soja/cacahuete).",
       "ampollasBase": 1,
       "dosisPorAmp": 1000,
       "volPorAmp": 50,
@@ -196,11 +196,11 @@
           },
           "habitual": {
             "min": 2,
-            "max": 5
+            "max": 4
           },
           "objetivo": "Cese de las crisis.",
           "nota": "Bolo previo 1–2 mg/kg.",
-          "alarma": "Más de 5 mg/kg/h: riesgo de síndrome de infusión de propofol.",
+          "alarma": "No pasar de 4 mg/kg/h: riesgo de síndrome de infusión de propofol. Si persisten las crisis, consultar.",
           "referencia": "Neurocritical Care Society 2012"
         }
       ]
@@ -242,6 +242,12 @@
       "modos": [
         {
           "nombre": "Sedación",
+          "min": 0.03,
+          "max": 0.2,
+          "unidad": "mg/kg/h"
+        },
+        {
+          "nombre": "Status refractario (fuera de ficha técnica)",
           "min": 0.1,
           "max": 0.3,
           "unidad": "mg/kg/h"
@@ -250,13 +256,15 @@
       "pesoDosificacion": "real",
       "estabilidad": "24 h a temperatura ambiente tras la dilución.",
       "concMaxPeriferica": null,
-      "referencia": null,
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 68898 y 90336: mantenimiento en UCI 0,03–0,2 mg/kg/h. El rango de status no procede de la ficha técnica. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
       "observaciones": "Antídoto: flumazenilo. Acumulación en perfusión prolongada e insuficiencia renal.",
-      "alertas": [],
+      "alertas": [
+        "modosAlternativos"
+      ],
       "contraindicaciones": null,
       "incompatibilidades": null,
-      "estado": "ok",
-      "notaRevision": null,
+      "estado": "corregido",
+      "notaRevision": "v2.4.0: sedación de 0,1–0,3 a 0,03–0,2 mg/kg/h; 0,1–0,3 queda solo para status refractario.",
       "ampollasBase": 3,
       "dosisPorAmp": 15,
       "volPorAmp": 3,
@@ -270,16 +278,16 @@
           "nombre": "Sedación tras intubación",
           "unidad": "mg/kg/h",
           "inicio": {
-            "min": 0.1,
+            "min": 0.03,
             "max": 0.1
           },
           "habitual": {
-            "min": 0.1,
+            "min": 0.03,
             "max": 0.2
           },
           "objetivo": "RASS −2 a −3, o el que fije el médico responsable.",
           "alarma": "Se acumula en ancianos, obesidad e insuficiencia renal o hepática.",
-          "nota": "La ficha técnica admite 0,03–0,2 mg/kg/h: en anciano o inestable, empezar por debajo de 0,1.",
+          "nota": "En anciano o inestable, empezar por lo más bajo.",
           "referencia": "Ficha técnica; SCCM PADIS 2018"
         },
         {
@@ -294,7 +302,7 @@
             "max": 0.3
           },
           "objetivo": "Cese de las crisis.",
-          "alarma": "En UCI se usan dosis mayores: si persisten las crisis, consultar.",
+          "alarma": "Dosis fuera de ficha técnica (máximo 0,2 en sedación). Si persisten las crisis, consultar.",
           "bolo": {
             "texto": "0,2 mg/kg IV (ampolla de 15 mg/3 mL).",
             "porKg": 0.2,
@@ -426,20 +434,11 @@
         "valor": 8,
         "unidad": "µg"
       },
-      "bolo": "Carga (opcional, valorar riesgo de bradicardia e hipotensión): 1 µg/kg en 10 min",
-      "boloModos": [
-        {
-          "label": "Carga (1 µg/kg en 10 min)",
-          "porKg": 1,
-          "unidadBolo": "µg",
-          "conc": 100,
-          "maxDosis": 120
-        }
-      ],
+      "bolo": "Sin carga en sedación continua: la ficha técnica no la recomienda (más reacciones adversas). Solo en sedación para procedimientos: 1 µg/kg en 10 min, siempre diluida.",
       "modos": [
         {
           "nombre": "Sedación",
-          "min": 0.1,
+          "min": 0.2,
           "max": 1.4,
           "unidad": "µg/kg/h"
         }
@@ -447,13 +446,13 @@
       "pesoDosificacion": "real",
       "estabilidad": "24 h a temperatura ambiente tras la dilución.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "Reducir dosis en ancianos e insuficiencia hepática. No produce depresión respiratoria significativa.",
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 89759 y 84826: 0,2–1,4 µg/kg/h, concentración final 4 u 8 µg/mL, sin carga en UCI. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Reducir dosis en ancianos e insuficiencia hepática. No produce depresión respiratoria significativa. No usar como único sedante con relajantes musculares.",
       "alertas": [],
       "contraindicaciones": "Bloqueo AV avanzado, bradicardia severa",
       "incompatibilidades": null,
-      "estado": "ok",
-      "notaRevision": null,
+      "estado": "corregido",
+      "notaRevision": "v2.4.0: mínimo de 0,1 a 0,2; retirada la calculadora de carga, que usaba el vial sin diluir.",
       "ampollasBase": 2,
       "dosisPorAmp": 200,
       "volPorAmp": 2,
@@ -693,22 +692,22 @@
         {
           "nombre": "Perfusión",
           "min": 0.3,
-          "max": 0.9,
+          "max": 0.6,
           "unidad": "mg/kg/h"
         }
       ],
       "pesoDosificacion": "ideal",
       "estabilidad": "24 h a temperatura ambiente tras la dilución. Conservar viales en nevera.",
       "concMaxPeriferica": null,
-      "referencia": null,
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 61141: 0,3–0,6 mg/kg/h con anestesia intravenosa; dosis de carga 0,6 mg/kg. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
       "observaciones": "Antídoto: sugammadex. NUNCA administrar sin sedación concomitante confirmada.",
       "alertas": [
         "bombaICC"
       ],
       "contraindicaciones": null,
       "incompatibilidades": null,
-      "estado": "ok",
-      "notaRevision": null,
+      "estado": "corregido",
+      "notaRevision": "v2.4.0: máximo de 0,9 a 0,6 mg/kg/h.",
       "ampollasBase": 1,
       "dosisPorAmp": 50,
       "volPorAmp": 5,
@@ -1073,8 +1072,8 @@
       "pesoDosificacion": "real",
       "estabilidad": "24 h a temperatura ambiente tras la dilución. Proteger de la luz.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "VERIFICAR SIEMPRE si la ampolla disponible expresa la dosis en BASE o en SAL (bitartrato), forma habitual en españa bitartrato: 2 mg de bitartrato ≈ 1 mg de base. Vasopresor de primera línea en shock séptico. Los dos modos son ALTERNATIVOS, no acumulables.",
+      "referencia": "Nota de seguridad AEMPS MUH 10/2022 (base y bitartrato); fichas técnicas CIMA 70000, 62002 y 85937. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Todas las dosis van en BASE: 2 mg de bitartrato = 1 mg de base. Vasopresor de primera línea en shock séptico. Los dos modos son ALTERNATIVOS, no acumulables.",
       "alertas": [
         "viacentral",
         "bombaICC",
@@ -1083,13 +1082,17 @@
       ],
       "contraindicaciones": null,
       "incompatibilidades": "Inactivación en soluciones alcalinas",
-      "estado": "corregido",
-      "notaRevision": "CORREGIDO: el modo 'Dosis fija' pasa de 2–20 a 2–40 µg/min para que coincida con el modo 'Por peso' (0,6 µg/kg/min = 42 µg/min a 70 kg). En el dataset original los dos modos diferían en un factor 2,1×. AÑADIDA advertencia base/sal y orden de modos con 'Por peso' primero.",
+      "estado": "revisar",
+      "notaRevision": "v2.4.0: aviso de presentación (base/bitartrato). FALTA CONFIRMAR la ampolla de la dotación.",
       "ampollasBase": 1,
       "dosisPorAmp": 10,
       "volPorAmp": 10,
       "unidadPorAmp": "mg",
       "tipoEnvase": "amp",
+      "comprobar": "Mira la etiqueta de la ampolla. Esta receta solo vale si la ampolla de 10 mL lleva 10 mg de noradrenalina BASE (1 mg/mL). Si pone 0,5 mg/mL de base, o 1 mg/mL de BITARTRATO, lleva 5 mg de base: con una sola ampolla el paciente recibe LA MITAD de lo que marca la app. En ese caso prepara 2 ampollas (20 mL) + 30 mL SG5% y deja el selector en 1.",
+      "otrasPresentaciones": [
+        "1 amp 10 mL = 5 mg de base (0,5 mg/mL; antes rotulada 10 mg de bitartrato): 2 amp + 30 mL SG5% para esta receta"
+      ],
       "indicaciones": [
         {
           "nombre": "Shock séptico",
@@ -1102,11 +1105,11 @@
             "min": 0.05,
             "max": 0.5
           },
-          "objetivo": "PAM ≥ 65 mmHg.",
+          "objetivo": "PAM ≥ 65 mmHg (60–65 a partir de 65 años).",
           "titulacion": "Subir 0,02–0,05 µg/kg/min cada 5–10 min según PAM.",
           "alarma": "Si necesita 0,25–0,5 µg/kg/min: valorar añadir vasopresina. Con disfunción cardiaca e hipoperfusión: añadir dobutamina o cambiar a adrenalina.",
           "nota": "Puede iniciarse por vía periférica proximal de buen calibre mientras se consigue una central; vigilar extravasación.",
-          "referencia": "Surviving Sepsis Campaign 2021"
+          "referencia": "Surviving Sepsis Campaign 2026; dosis de práctica habitual"
         },
         {
           "nombre": "Shock cardiogénico",
@@ -1265,7 +1268,7 @@
       "pesoDosificacion": "real",
       "estabilidad": "24 h a temperatura ambiente tras la dilución.",
       "concMaxPeriferica": null,
-      "referencia": null,
+      "referencia": "Guía de administración parenteral, H. Cruz Roja (Madrid) 2023: 2,5–20 µg/kg/min, máximo 5 mg/mL. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
       "observaciones": "Inotrópico: puede bajar la PA por vasodilatación. No usar como vasopresor aislado en shock séptico.",
       "alertas": [
         "viacentral",
@@ -1336,43 +1339,49 @@
         {
           "nombre": "Shock séptico",
           "min": 0.01,
-          "max": 0.04,
+          "max": 0.03,
           "unidad": "UI/min"
         }
       ],
       "pesoDosificacion": "no_aplica",
       "estabilidad": "24 h a temperatura ambiente tras la dilución.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "Dosis FIJA, no depende del peso. Coadyuvante para reducir dosis de noradrenalina. No titular al alza por encima de 0,04 UI/min.",
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 83405 (Empressin): 0,01–0,03 UI/min. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Dosis FIJA, no depende del peso. Coadyuvante para reducir dosis de noradrenalina. Empezar con 0,01 UI/min y subir cada 15–20 min hasta 0,03. Por encima de 0,03, solo como rescate: riesgo de necrosis cutánea e intestinal.",
       "alertas": [
         "viacentral",
         "bombaICC"
       ],
       "contraindicaciones": null,
       "incompatibilidades": null,
-      "estado": "corregido",
-      "notaRevision": "AÑADIDA alerta 'bombaICC'. A 0,01 UI/min el ritmo es de 0,3 mL/h: verificar que la bomba del SUC puede programar ese caudal.",
+      "estado": "revisar",
+      "notaRevision": "v2.4.0: máximo de 0,04 a 0,03 UI/min; aviso de presentación. FALTA CONFIRMAR la ampolla de la dotación.",
       "ampollasBase": 5,
       "dosisPorAmp": 20,
       "volPorAmp": 1,
       "unidadPorAmp": "UI",
       "tipoEnvase": "amp",
+      "comprobar": "Mira la ampolla. La receta lleva 5 mL en total (100 UI): 5 ampollas de 20 UI/1 mL, o 2 ampollas y media de 40 UI/2 mL (Empressin). Con 5 ampollas de 40 UI irían 200 UI: el DOBLE de dosis.",
+      "otrasPresentaciones": [
+        "1 amp 2 mL = 40 UI (20 UI/mL): para esta receta son 2,5 amp, no 5"
+      ],
       "indicaciones": [
         {
           "nombre": "Shock séptico (añadida a noradrenalina)",
           "unidad": "UI/min",
           "inicio": {
-            "min": 0.03,
+            "min": 0.01,
             "max": 0.03
           },
           "habitual": {
-            "min": 0.03,
+            "min": 0.01,
             "max": 0.03
           },
           "objetivo": "PAM ≥ 65 mmHg.",
-          "nota": "Dosis fija; habitualmente no se titula.",
-          "referencia": "Surviving Sepsis Campaign 2021"
+          "titulacion": "Subir cada 15–20 min hasta 0,03 UI/min.",
+          "alarma": "Más de 0,03 UI/min, solo como rescate.",
+          "nota": "No depende del peso.",
+          "referencia": "Ficha técnica; Surviving Sepsis Campaign 2026"
         }
       ]
     },
@@ -1383,12 +1392,12 @@
       "categoria": "vasoactivo",
       "presentacion": "1 amp 1 mL = 0,2 mg (200 µg)",
       "volFarmaco": 1,
-      "diluyente": "SG5%",
+      "diluyente": "SS0,9% o SG5%",
       "dosisTotalNum": 200,
       "dosisTotalUnidad": "µg",
       "nAmp": "1 amp",
       "volumenFinal": 50,
-      "dilucion": "1 amp (200 µg) + 49 mL SG5% → VOLUMEN FINAL 50 mL",
+      "dilucion": "1 amp (200 µg) + 49 mL SS0,9% o SG5% → VOLUMEN FINAL 50 mL",
       "conc": {
         "valor": 4,
         "unidad": "µg"
@@ -1406,17 +1415,17 @@
       "pesoDosificacion": "no_aplica",
       "estabilidad": "24 h a temperatura ambiente tras la dilución. Proteger de la luz.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "Dosis FIJA, no depende del peso. Titular a respuesta de frecuencia cardiaca.",
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 91119, 47131 y 89777: máximo 0,15 µg/kg/min, dilución a 4 µg/mL. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Dosis FIJA, no depende del peso. Titular a respuesta de frecuencia cardiaca. Máximo de ficha técnica: 0,15 µg/kg/min, unos 10 µg/min con 70 kg (7,5 con 50 kg). No usar a la vez que adrenalina.",
       "alertas": [
         "viacentral",
         "bombaICC",
         "luz"
       ],
-      "contraindicaciones": "Taquiarritmias, cardiopatía isquémica aguda",
+      "contraindicaciones": "Taquiarritmias, cardiopatía isquémica aguda o infarto reciente, bloqueo o taquicardia por digital",
       "incompatibilidades": null,
-      "estado": "ok",
-      "notaRevision": null,
+      "estado": "corregido",
+      "notaRevision": "v2.4.0: se mantiene el máximo de 10 µg/min (la ficha de bloqueos de la 43.80 pone 20). Diluyentes y contraindicaciones según ficha técnica.",
       "ampollasBase": 1,
       "dosisPorAmp": 200,
       "volPorAmp": 1,
@@ -1436,9 +1445,9 @@
           },
           "objetivo": "FC ≥ 50–60 lpm con buena perfusión.",
           "titulacion": "Subir 1 µg/min cada 2–3 min.",
-          "nota": "ERC 2025 empieza a 5 µg/min: con 1 ampolla son 75 mL/h y la jeringa dura 40 min. Valorar más ampollas.",
-          "alarma": "Precaución en cardiopatía isquémica.",
-          "referencia": "ERC 2025 Soporte vital avanzado"
+          "nota": "ERC 2025 empieza a 5 µg/min: con 1 ampolla son 75 mL/h y la jeringa dura 40 min. Valorar más ampollas. Máximo de ficha técnica: 0,15 µg/kg/min (unos 10 µg/min con 70 kg).",
+          "alarma": "Evitar en cardiopatía isquémica. No asociar a adrenalina.",
+          "referencia": "Ficha técnica; ERC 2025 Soporte vital avanzado"
         },
         {
           "nombre": "Torsade de pointes con bradicardia o pausas",
@@ -1474,16 +1483,7 @@
         "valor": 250,
         "unidad": "µg"
       },
-      "bolo": "Carga (opcional, omitir si hipotensión): 6–12 µg/kg en 10 min",
-      "boloModos": [
-        {
-          "label": "Carga (6 µg/kg en 10 min)",
-          "porKg": 6,
-          "unidadBolo": "µg",
-          "conc": 2500,
-          "maxDosis": 750
-        }
-      ],
+      "bolo": "Carga (opcional, omitir si hipotensión): 6–12 µg/kg en 10 min, SIEMPRE de la solución ya diluida, nunca directa del vial.",
       "modos": [
         {
           "nombre": "Perfusión",
@@ -1495,22 +1495,23 @@
       "pesoDosificacion": "real",
       "estabilidad": "24 h tras la dilución. Proteger de la luz.",
       "concMaxPeriferica": null,
-      "referencia": null,
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 88919 y 89860: 0,05–0,2 µg/kg/min, carga 6–12 µg/kg. La concentración de esta receta NO es la de la ficha técnica. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
       "observaciones": "Perfusión continua durante 24 h. Diluir SOLO en SG5%.",
       "alertas": [
         "viacentral",
         "bombaICC",
         "luz"
       ],
-      "contraindicaciones": "Hipotensión severa, obstrucción del tracto de salida, insuficiencia renal grave (FG <30), taquicardia ventricular",
+      "contraindicaciones": "Hipotensión severa, obstrucción del tracto de salida, insuficiencia renal grave (FG <30), taquicardia ventricular, insuficiencia hepática grave",
       "incompatibilidades": null,
-      "estado": "ok",
-      "notaRevision": null,
+      "estado": "revisar",
+      "notaRevision": "v2.4.0: aviso de concentración; retirada la calculadora de carga, que usaba el vial sin diluir.",
       "ampollasBase": 1,
       "dosisPorAmp": 12.5,
       "volPorAmp": 5,
       "unidadPorAmp": "mg",
       "tipoEnvase": "vial",
+      "comprobar": "Receta pendiente de Farmacia: queda a 0,25 mg/mL, 5 veces más concentrada que las tablas de la ficha técnica (0,025 y 0,05 mg/mL). Para prepararla como la ficha técnica: 1 mL del vial (2,5 mg) + 49 mL SG5%, y calcula con «Lleva otra cosa»: 2,5 mg en 50 mL.",
       "indicaciones": [
         {
           "nombre": "Bajo gasto / IC aguda",
@@ -1524,7 +1525,7 @@
             "max": 0.2
           },
           "objetivo": "Mejoría de la perfusión.",
-          "nota": "Perfusión de 24 h. Sin bolo si PAS < 100 mmHg.",
+          "nota": "Perfusión de 24 h. Sin carga si PAS < 100 mmHg. Mira el aviso de concentración de arriba.",
           "referencia": "ESC 2021 Insuficiencia cardiaca"
         }
       ]
@@ -1567,8 +1568,8 @@
       "pesoDosificacion": "real",
       "estabilidad": "24 h a temperatura ambiente tras la dilución.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "Ajustar en insuficiencia renal (eliminación renal, vida media prolongada).",
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 91153 y 58849: carga 50 µg/kg, 0,375–0,75 µg/kg/min, ajuste renal. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Máximo 1,13 mg/kg al día. Insuficiencia renal, ritmo según aclaramiento: 50 → 0,43; 30 → 0,33; 10 → 0,23 µg/kg/min.",
       "alertas": [
         "viacentral",
         "bombaICC"
@@ -1576,7 +1577,7 @@
       "contraindicaciones": "Estenosis aórtica/pulmonar severa, IAM agudo",
       "incompatibilidades": "Incompatible con furosemida en Y (precipita)",
       "estado": "corregido",
-      "notaRevision": "AÑADIDA alerta 'bombaICC' e incompatibilidad en Y con furosemida.",
+      "notaRevision": "v2.4.0: máximo diario y ajuste renal con cifras.",
       "ampollasBase": 2,
       "dosisPorAmp": 10,
       "volPorAmp": 10,
@@ -1623,15 +1624,15 @@
         {
           "nombre": "Perfusión",
           "min": 0.5,
-          "max": 10,
+          "max": 8,
           "unidad": "µg/kg/min"
         }
       ],
       "pesoDosificacion": "real",
       "estabilidad": "Desechar a las 24 h. Desechar de inmediato si la solución vira a azul, verde o rojo oscuro.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "FOTOSENSIBLE: cubrir jeringa y línea con protector opaco. Riesgo de toxicidad por cianuro si >2 µg/kg/min prolongado o insuficiencia renal. Diluir SOLO en SG5%. Requiere monitorización arterial continua.",
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 54575: evitar ritmos mayores de 8 µg/kg/min. Concentración de la receta sin contrastar. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "FOTOSENSIBLE: cubrir jeringa y línea con protector opaco. Riesgo de toxicidad por cianuro si >2 µg/kg/min prolongado o insuficiencia renal. Diluir SOLO en SG5%. Requiere monitorización arterial continua. Retirar poco a poco, en 15–30 min (hipertensión de rebote).",
       "alertas": [
         "luz",
         "viacentral",
@@ -1640,7 +1641,7 @@
       "contraindicaciones": "Insuficiencia hepática grave, déficit de vitamina B12, atrofia óptica de Leber, hipotensión compensatoria",
       "incompatibilidades": "No mezclar con ningún otro fármaco",
       "estado": "corregido",
-      "notaRevision": "AÑADIDA alerta 'bombaICC'. Umbral de toxicidad por cianuro revisado a >2 µg/kg/min prolongado.",
+      "notaRevision": "v2.4.0: máximo de 10 a 8 µg/kg/min; retirada progresiva.",
       "ampollasBase": 1,
       "dosisPorAmp": 50,
       "volPorAmp": 5,
@@ -1682,7 +1683,7 @@
         "valor": 2,
         "unidad": "mg"
       },
-      "bolo": "10–20 mg IV en 2 min. Repetir c/10 min. Máx. acumulado 300 mg.",
+      "bolo": "10–20 mg IV en 2 min. Repetir c/10 min. Máx. acumulado 200 mg.",
       "boloModos": [
         {
           "label": "1.er bolo (10 mg, fijo)",
@@ -1700,7 +1701,7 @@
       "modos": [
         {
           "nombre": "Perfusión",
-          "min": 0.5,
+          "min": 0.25,
           "max": 2,
           "unidad": "mg/min"
         }
@@ -1708,8 +1709,8 @@
       "pesoDosificacion": "no_aplica",
       "estabilidad": "24 h a temperatura ambiente tras la dilución.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "Dosis FIJA, no depende del peso. La ampolla aporta 20 mL: añadir solo 30 mL de diluyente. Máximo acumulado 300 mg (bolos + perfusión).",
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 54527 y 55318: máximo 200 mg en bolos; perfusión desde 15–20 mg/h. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Dosis FIJA, no depende del peso. La ampolla aporta 20 mL: añadir solo 30 mL de diluyente. Máximo en bolos: 200 mg (ficha técnica española; las guías americanas admiten 300).",
       "alertas": [
         "velocidad",
         "bombaICC"
@@ -1717,7 +1718,7 @@
       "contraindicaciones": "Insuficiencia cardiaca descompensada / EAP, bloqueo AV >1.er grado, bradicardia, asma",
       "incompatibilidades": null,
       "estado": "corregido",
-      "notaRevision": "AÑADIDAS alertas 'velocidad' (bolo en 2 min) y 'bombaICC'. Añadida calculadora de bolo.",
+      "notaRevision": "v2.4.0: máximo en bolos de 300 a 200 mg; perfusión desde 0,25 mg/min (15 mg/h).",
       "ampollasBase": 1,
       "dosisPorAmp": 100,
       "volPorAmp": 20,
@@ -1777,24 +1778,25 @@
         },
         {
           "nombre": "Preeclampsia grave / eclampsia",
-          "unidad": "mg/min",
+          "unidad": "mg/h",
           "inicio": {
-            "min": 1,
-            "max": 1
+            "min": 20,
+            "max": 20
           },
           "habitual": {
-            "min": 1,
-            "max": 2
+            "min": 20,
+            "max": 160
           },
           "objetivo": "PAS < 160 y PAD < 110 mmHg, sin bajar de 140/90.",
+          "titulacion": "Doblar cada 30 min hasta respuesta o 160 mg/h.",
           "bolo": {
-            "texto": "20 mg IV en 2 min; si no se controla, 40 mg y después 80 mg a intervalos de 10 min. Máximo acumulado 300 mg.",
+            "texto": "20 mg IV en 2 min; si no se controla, 40 mg y después 80 mg a intervalos de 10 min. Máximo acumulado 200 mg (ficha técnica española).",
             "fijo": 20,
             "unidad": "mg",
             "conc": 5
           },
           "nota": "Sulfato de magnesio para prevenir convulsiones.",
-          "referencia": "ACOG 2020 (Practice Bulletin 222)"
+          "referencia": "Ficha técnica; ACOG 2020 (Practice Bulletin 222)"
         }
       ]
     },
@@ -1828,15 +1830,15 @@
       "pesoDosificacion": "no_aplica",
       "estabilidad": "24 h a temperatura ambiente tras la dilución.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "Solinitrina convencional (1 amp 5 mL = 5 mg). Dosis fija, no depende del peso. Usar sistema de PVC purgado o preferiblemente poliuretano.",
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 57127 y 55332: inicio 10–20 µg/min. PVC: Pediamécum (AEP). Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Solinitrina convencional (1 amp 5 mL = 5 mg). Dosis fija, no depende del peso. Evitar el PVC, que retiene un 40–80 % del fármaco: usar sistema de baja adsorción.",
       "alertas": [
         "bombaICC"
       ],
-      "contraindicaciones": "Hipotensión, IAM de VD, estenosis aórtica severa, uso de sildenafilo/tadalafilo en 24–48 h",
+      "contraindicaciones": "Hipotensión, IAM de VD, estenosis aórtica severa, uso de sildenafilo/tadalafilo en 24–48 h, riociguat",
       "incompatibilidades": null,
-      "estado": "ok",
-      "notaRevision": null,
+      "estado": "corregido",
+      "notaRevision": "v2.4.0: aviso sobre PVC corregido; riociguat.",
       "ampollasBase": 1,
       "dosisPorAmp": 5,
       "volPorAmp": 5,
@@ -1863,17 +1865,17 @@
           "nombre": "SCA con dolor persistente, HTA o congestión",
           "unidad": "µg/min",
           "inicio": {
-            "min": 5,
-            "max": 10
+            "min": 10,
+            "max": 20
           },
           "habitual": {
-            "min": 5,
-            "max": 200
+            "min": 10,
+            "max": 160
           },
           "objetivo": "Alivio del dolor con PAS ≥ 90–100 mmHg.",
           "titulacion": "Subir 5–10 µg/min cada 3–5 min.",
           "alarma": "No usar en infarto de ventrículo derecho, PAS < 90 mmHg o inhibidores de la PDE5 en 24–48 h.",
-          "referencia": "ESC 2023 Síndromes coronarios agudos"
+          "referencia": "Ficha técnica; ESC 2023 Síndromes coronarios agudos"
         }
       ]
     },
@@ -1926,7 +1928,7 @@
       "pesoDosificacion": "no_aplica",
       "estabilidad": "24 h a temperatura ambiente tras la dilución.",
       "concMaxPeriferica": null,
-      "referencia": null,
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 76741 y 85873: 9–30 mg/h, bolo de 25 mg, máximo 4 mg/mL y 7 días. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
       "observaciones": "Dosis FIJA, no depende del peso. No produce taquicardia refleja significativa.",
       "alertas": [
         "bombaICC"
@@ -2360,7 +2362,7 @@
       "pesoDosificacion": "real",
       "estabilidad": "Administrar de inmediato tras la dilución. Riesgo de precipitación si permanece >1 h en el sistema. Inspeccionar visualmente antes de administrar.",
       "concMaxPeriferica": "No exceder 10 mg/mL en la dilución de carga",
-      "referencia": null,
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 65303 y 65372: 18 mg/kg, máximo 50 mg/min, solo en suero fisiológico, 1–10 mg/mL. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
       "observaciones": "SOLO SS0,9%. NUNCA SG5% (precipita). Monitorización ECG y PA continuas durante la carga. Usar filtro de 0,22 µm si está disponible. Riesgo de síndrome del guante púrpura por extravasación.",
       "alertas": [
         "velocidad"
@@ -2449,7 +2451,7 @@
             "conc": 100,
             "max": 3000
           },
-          "nota": "El apartado general de bolo usa 25 mg/kg (ficha técnica).",
+          "nota": "El apartado general de bolo usa 25 mg/kg en 30 min, para carga no urgente.",
           "referencia": "American Epilepsy Society 2016; ESETT 2019"
         }
       ]
@@ -2471,7 +2473,7 @@
         "valor": 500,
         "unidad": "UI"
       },
-      "bolo": "80 UI/kg IV. MÁXIMO 5.000 UI (según protocolo local).",
+      "bolo": "80 UI/kg IV. MÁXIMO 5.000 UI (según protocolo local). En embolia pulmonar o trombosis venosa, usa la pauta de esa patología (máximo 10.000 UI).",
       "boloModos": [
         {
           "label": "Bolo (80 UI/kg, máx. 5.000 UI)",
@@ -2492,7 +2494,7 @@
       "pesoDosificacion": "real",
       "estabilidad": "24 h a temperatura ambiente tras la dilución.",
       "concMaxPeriferica": null,
-      "referencia": null,
+      "referencia": "ESC (embolia pulmonar): 80 UI/kg y 18 UI/kg/h. El máximo de 10.000 UI procede de la ficha de TEP de la 43.80; el de 5.000, de protocolo local. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
       "observaciones": "REQUIERE CONTROL DE TTPa PARA AJUSTAR DOSIS. Inicio habitual 18 UI/kg/h (≈1.000–1.300 UI/h en adulto medio) = 2–2,6 mL/h. Nunca ajustar a ciegas. Antídoto: sulfato de protamina.",
       "alertas": [
         "bombaICC"
@@ -2500,7 +2502,7 @@
       "contraindicaciones": "Hemorragia activa, trombocitopenia inducida por heparina (TIH), hemorragia intracraneal, cirugía reciente del SNC",
       "incompatibilidades": null,
       "estado": "corregido",
-      "notaRevision": "DOS CORRECCIONES: (1) el bolo llevaba 80 UI/kg SIN TOPE, superando su propio máximo declarado de 5.000 UI a partir de 62,5 kg (9.600 UI a 120 kg). Añadido maxDosis. (2) La perfusión era un punto fijo de 1.000 UI/h; ampliada a 500–2.500 UI/h para permitir la titulación por TTPa.",
+      "notaRevision": "v2.4.0: la pauta de TEP lleva máximo de 10.000 UI, como la ficha de la 43.80.",
       "ampollasBase": 1,
       "dosisPorAmp": 25000,
       "volPorAmp": 5,
@@ -2516,12 +2518,13 @@
           },
           "objetivo": "TTPa 1,5–2,5 veces el control.",
           "bolo": {
-            "texto": "80 UI/kg IV (vial de 5.000 UI/mL).",
+            "texto": "80 UI/kg IV, máximo 10.000 UI (vial de 5.000 UI/mL).",
             "porKg": 80,
             "unidad": "UI",
-            "conc": 5000
+            "conc": 5000,
+            "max": 10000
           },
-          "nota": "El apartado general de bolo de esta app limita a 5.000 UI; la guía no fija ese máximo.",
+          "nota": "El máximo de 10.000 UI es el de la ficha de TEP de la 43.80; la guía ESC no fija ninguno.",
           "referencia": "ESC 2019 Embolia pulmonar aguda"
         },
         {
@@ -2647,17 +2650,18 @@
       "pesoDosificacion": "real",
       "estabilidad": "24 h a temperatura ambiente tras la dilución. Conservar viales en nevera.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "SOLO insulina regular (Actrapid o Humulina Regular). NUNCA NPH ni mezclas por vía IV. El vial contiene 1.000 UI: se usan solo 50 UI. Purgar la línea con la propia dilución antes de conectar (la insulina se adsorbe al plástico). Titular según glucemia horaria. Los dos modos son ALTERNATIVOS. Vigilar potasio: NO iniciar insulina si K+ <3,3 mEq/L.",
+      "referencia": "Consenso ADA/EASD 2024 (CAD y EHH). Aviso del potasio: ficha de hiperglucemia de la 43.80. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "SOLO insulina regular (Actrapid o Humulina Regular). NUNCA NPH ni mezclas por vía IV. El vial contiene 1.000 UI: se usan solo 50 UI. Purgar la línea con la propia dilución antes de conectar (la insulina se adsorbe al plástico). Titular según glucemia horaria. Los dos modos son ALTERNATIVOS. Vigilar el potasio.",
       "alertas": [
         "bombaICC",
         "frio",
         "modosAlternativos"
       ],
-      "contraindicaciones": "Hipoglucemia, hipopotasemia <3,3 mEq/L",
+      "contraindicaciones": "Hipoglucemia, hipopotasemia <3,5 mmol/L",
       "incompatibilidades": null,
       "estado": "corregido",
-      "notaRevision": "AÑADIDO el modo por peso (0,05–0,1 UI/kg/h): el rango original de 1–6 UI/h NO cubría el protocolo de CAD (0,1 UI/kg/h = 7 UI/h en un adulto de 70 kg). Añadida advertencia sobre el potasio.",
+      "notaRevision": "v2.4.0: potasio mínimo unificado en 3,5; aviso de la ficha de la 43.80.",
+      "comprobar": "No iniciar la perfusión sin conocer el potasio ni sin protocolo médico explícito: puede provocar hipopotasemia y arritmias. No iniciar si K < 3,5 mmol/L.",
       "indicaciones": [
         {
           "nombre": "Cetoacidosis diabética",
@@ -2671,7 +2675,7 @@
             "max": 0.1
           },
           "objetivo": "Glucemia en torno a 200 mg/dL hasta resolver la cetoacidosis.",
-          "alarma": "No iniciar si K < 3,5 mmol/L. Con glucemia < 250 mg/dL, añadir glucosado.",
+          "alarma": "No iniciar sin conocer el potasio ni si K < 3,5 mmol/L. Con glucemia < 250 mg/dL, añadir glucosado.",
           "referencia": "Consenso ADA/EASD/JBDS 2024, crisis hiperglucémicas"
         },
         {
@@ -2686,6 +2690,7 @@
             "max": 0.05
           },
           "objetivo": "Bajar la glucemia no más de 90–120 mg/dL por hora.",
+          "alarma": "No iniciar sin conocer el potasio ni si K < 3,5 mmol/L.",
           "nota": "Con cetosis importante, tratar como cetoacidosis.",
           "referencia": "Consenso ADA/EASD/JBDS 2024, crisis hiperglucémicas"
         },
@@ -2702,6 +2707,7 @@
           },
           "objetivo": "Glucemia 140–180 mg/dL.",
           "titulacion": "Ajustar según glucemia horaria.",
+          "alarma": "No iniciar sin conocer el potasio.",
           "referencia": "ADA Standards of Care; el inicio es práctica habitual"
         }
       ]
@@ -2889,7 +2895,10 @@
       "dosisPorAmp": 1,
       "volPorAmp": 10,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "otrasPresentaciones": [
+        "1 amp 5 mL = 0,5 mg (0,1 mg/mL): para esta receta son 2 amp"
+      ]
     },
     {
       "id": "naloxona",
@@ -2994,8 +3003,8 @@
       "pesoDosificacion": "no_aplica",
       "estabilidad": "Pendiente de confirmar por Farmacia.",
       "concMaxPeriferica": null,
-      "referencia": null,
-      "observaciones": "Dosis FIJA: 250 µg/h = 4,2 mL/h (la jeringa dura 12 h). Indicación: hemorragia digestiva alta por varices. Vida media 1–3 min: NO interrumpir la perfusión; si se interrumpe más de 3–5 min, repetir el bolo. Vigilar glucemia.",
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 63672, 69159 y 63321: 3,5 µg/kg/h o 250 µg/h; bolo de 250 µg. Estabilidad sin contrastar. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Dosis FIJA: 250 µg/h = 4,2 mL/h (la jeringa dura 12 h). Indicación: hemorragia digestiva alta por varices. Vida media 1–3 min: NO interrumpir la perfusión; si se interrumpe más de 3–5 min, repetir el bolo. Vigilar glucemia. Insuficiencia renal grave (aclaramiento ≤ 30): la mitad de dosis, 1,75 µg/kg/h y 1,75 µg/kg de bolo.",
       "alertas": [
         "bombaICC"
       ],
@@ -3056,7 +3065,7 @@
       "pesoDosificacion": "real",
       "estabilidad": "Pendiente de confirmar por Farmacia a estas concentraciones.",
       "concMaxPeriferica": null,
-      "referencia": null,
+      "referencia": "Ficha técnica AEMPS (CIMA) n.º 58931: 150, 50 y 100 mg/kg en 1, 4 y 16 h. Concentración, estabilidad y uso en jeringa NO proceden de la ficha técnica. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
       "observaciones": "Intoxicación por paracetamol: 300 mg/kg en 21 h, en 5 jeringas de 50 mL. Los ritmos son fijos (no dependen del peso); con el peso solo cambian los mL de NAC de cada jeringa. ETIQUETAR cada jeringa con fase y ritmo: las de mantenimiento 1 y 2 tienen la misma preparación pero van a ritmos distintos. CARGA CON DOS PERFUSORES: las dos jeringas de carga a la vez, a 50 mL/h cada una durante 1 h (misma dosis). Cambiar a la siguiente jeringa cuando avise la bomba, no por reloj (con 6,3 mL/h la jeringa termina unos 4 min antes de las 8 h). Reacciones anafilactoides sobre todo en la carga: parar, tratar y reanudar más lento. Concentraciones muy superiores a la dilución de ficha técnica: estabilidad en jeringa y uso por vía periférica pendientes de Farmacia. Peso máximo de cálculo: 110 kg.",
       "alertas": [
         "bombaICC"
