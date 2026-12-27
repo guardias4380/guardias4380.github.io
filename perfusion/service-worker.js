@@ -9,7 +9,7 @@
 //  Nunca se cachea una respuesta que no sea res.ok: un 404 con cuerpo HTML
 //  guardado como farmacos.json rompe la app en offline de forma permanente.
 // ═════════════════════════════════════════════════════════════════════════════
-const CACHE_NAME = 'guia-perfusion-v16-app2';
+const CACHE_NAME = 'guia-perfusion-v17-app2';
 const TIMEOUT_MS = 2500;
 
 const PRECACHE = [

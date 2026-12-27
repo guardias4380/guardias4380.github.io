@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "2.5.0-borrador",
+    "version": "2.6.0-borrador",
     "estado": "BORRADOR — NO VALIDADO",
     "fechaGeneracion": "2026-12-27",
     "fechaAprobacion": null,
@@ -1038,19 +1038,19 @@
     },
     {
       "id": "noradrenalina",
-      "nombreComercial": "NORADRENALINA (bitartrato) — dosis en BASE",
+      "nombreComercial": "NORADRENALINA B. BRAUN 0,5 mg/mL — dosis en BASE",
       "principioActivo": "Noradrenalina",
       "categoria": "vasoactivo",
-      "presentacion": "1 amp 10 mL = 10 mg de noradrenalina BASE (1 mg/mL)",
+      "presentacion": "1 amp 10 mL = 5 mg de noradrenalina BASE (0,5 mg/mL) = 10 mg de bitartrato",
       "volFarmaco": 10,
       "diluyente": "SG5%",
-      "dosisTotalNum": 10,
+      "dosisTotalNum": 5,
       "dosisTotalUnidad": "mg",
       "nAmp": "1 amp",
       "volumenFinal": 50,
-      "dilucion": "1 amp (10 mg base) + 40 mL SG5% → VOLUMEN FINAL 50 mL",
+      "dilucion": "1 amp (5 mg base) + 40 mL SG5% → VOLUMEN FINAL 50 mL",
       "conc": {
-        "valor": 200,
+        "valor": 100,
         "unidad": "µg"
       },
       "bolo": "No indicado en perfusión estándar. (Push-dose en situaciones puntuales, fuera del alcance de esta guía.)",
@@ -1072,8 +1072,8 @@
       "pesoDosificacion": "real",
       "estabilidad": "24 h a temperatura ambiente tras la dilución. Proteger de la luz.",
       "concMaxPeriferica": null,
-      "referencia": "Nota de seguridad AEMPS MUH 10/2022 (base y bitartrato); fichas técnicas CIMA 70000, 62002 y 85937. Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
-      "observaciones": "Todas las dosis van en BASE: 2 mg de bitartrato = 1 mg de base. Vasopresor de primera línea en shock séptico. Los dos modos son ALTERNATIVOS, no acumulables.",
+      "referencia": "Etiqueta de la ampolla de la dotación (foto del 27/12/2026); nota de seguridad AEMPS MUH 10/2022; ficha técnica CIMA 62002 (B. Braun). Contrastado el 27/12/2026; pendiente de validar por Farmacia.",
+      "observaciones": "Todas las dosis van en BASE: 2 mg de bitartrato = 1 mg de base. Al entregar al paciente, di la dosis e indica «en base»: si el otro centro la cuenta en bitartrato, su cifra será el doble. Para dosis altas, 2 ampollas (selector en 2). Contiene metabisulfito. Vasopresor de primera línea en shock séptico. Los dos modos son ALTERNATIVOS, no acumulables.",
       "alertas": [
         "viacentral",
         "bombaICC",
@@ -1082,16 +1082,16 @@
       ],
       "contraindicaciones": null,
       "incompatibilidades": "Inactivación en soluciones alcalinas",
-      "estado": "revisar",
-      "notaRevision": "v2.4.0: aviso de presentación (base/bitartrato). FALTA CONFIRMAR la ampolla de la dotación.",
+      "estado": "corregido",
+      "notaRevision": "v2.6.0: CORREGIDA la cantidad por ampolla, de 10 a 5 mg de base (confirmada con foto de la etiqueta). Concentración de 200 a 100 µg/mL.",
       "ampollasBase": 1,
-      "dosisPorAmp": 10,
+      "dosisPorAmp": 5,
       "volPorAmp": 10,
       "unidadPorAmp": "mg",
       "tipoEnvase": "amp",
-      "comprobar": "Mira la etiqueta de la ampolla. Esta receta solo vale si la ampolla de 10 mL lleva 10 mg de noradrenalina BASE (1 mg/mL). Si pone 0,5 mg/mL de base, o 1 mg/mL de BITARTRATO, lleva 5 mg de base: con una sola ampolla el paciente recibe LA MITAD de lo que marca la app. En ese caso prepara 2 ampollas (20 mL) + 30 mL SG5% y deja el selector en 1.",
+      "comprobar": "Corregido el 27/12/2026. La ampolla de la 43.80 (B. Braun 0,5 mg/mL, 10 mL) lleva 5 mg de BASE, no 10. Se prepara igual que siempre, 1 ampolla + 40 mL, pero para la misma dosis en µg/kg/min los mL/h son ahora el DOBLE que antes en esta app. Si algún día la ampolla pone 1 mg/mL de base, lleva el doble: usa «Lleva otra cosa» con 10 mg en 50 mL.",
       "otrasPresentaciones": [
-        "1 amp 10 mL = 5 mg de base (0,5 mg/mL; antes rotulada 10 mg de bitartrato): 2 amp + 30 mL SG5% para esta receta"
+        "1 amp 10 mL = 10 mg de base (1 mg/mL): NO usar esta receta tal cual, lleva el doble"
       ],
       "indicaciones": [
         {
