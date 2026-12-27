@@ -1,8 +1,8 @@
 {
   "meta": {
-    "version": "2.1.0-borrador",
+    "version": "2.3.0-borrador",
     "estado": "BORRADOR — NO VALIDADO",
-    "fechaGeneracion": "2026-11-12",
+    "fechaGeneracion": "2026-12-27",
     "fechaAprobacion": null,
     "farmaceuticoResponsable": null,
     "proximaRevision": null,
@@ -76,7 +76,40 @@
       "dosisPorAmp": 500,
       "volPorAmp": 50,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "vial"
+      "tipoEnvase": "vial",
+      "indicaciones": [
+        {
+          "nombre": "Sedación tras intubación",
+          "unidad": "mg/kg/h",
+          "inicio": {
+            "min": 1,
+            "max": 2
+          },
+          "habitual": {
+            "min": 1,
+            "max": 4
+          },
+          "objetivo": "RASS −2 a −3, o el que fije el médico responsable.",
+          "alarma": "Hipotensión frecuente. Más de 4 mg/kg/h prolongado: riesgo de síndrome de infusión de propofol.",
+          "referencia": "Ficha técnica; SCCM PADIS 2018"
+        },
+        {
+          "nombre": "Status epiléptico refractario (intubado)",
+          "unidad": "mg/kg/h",
+          "inicio": {
+            "min": 2,
+            "max": 2
+          },
+          "habitual": {
+            "min": 2,
+            "max": 5
+          },
+          "objetivo": "Cese de las crisis.",
+          "nota": "Bolo previo 1–2 mg/kg.",
+          "alarma": "Más de 5 mg/kg/h: riesgo de síndrome de infusión de propofol.",
+          "referencia": "Neurocritical Care Society 2012"
+        }
+      ]
     },
     {
       "id": "propofol2",
@@ -137,7 +170,40 @@
       "dosisPorAmp": 1000,
       "volPorAmp": 50,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "vial"
+      "tipoEnvase": "vial",
+      "indicaciones": [
+        {
+          "nombre": "Sedación tras intubación",
+          "unidad": "mg/kg/h",
+          "inicio": {
+            "min": 1,
+            "max": 2
+          },
+          "habitual": {
+            "min": 1,
+            "max": 4
+          },
+          "objetivo": "RASS −2 a −3, o el que fije el médico responsable.",
+          "alarma": "Hipotensión frecuente. Más de 4 mg/kg/h prolongado: riesgo de síndrome de infusión de propofol.",
+          "referencia": "Ficha técnica; SCCM PADIS 2018"
+        },
+        {
+          "nombre": "Status epiléptico refractario (intubado)",
+          "unidad": "mg/kg/h",
+          "inicio": {
+            "min": 2,
+            "max": 2
+          },
+          "habitual": {
+            "min": 2,
+            "max": 5
+          },
+          "objetivo": "Cese de las crisis.",
+          "nota": "Bolo previo 1–2 mg/kg.",
+          "alarma": "Más de 5 mg/kg/h: riesgo de síndrome de infusión de propofol.",
+          "referencia": "Neurocritical Care Society 2012"
+        }
+      ]
     },
     {
       "id": "midazolam",
@@ -198,6 +264,45 @@
       "tipoEnvase": "amp",
       "otrasPresentaciones": [
         "1 amp 5 mL = 5 mg (1 mg/mL) — para bolos; NO usar para esta receta"
+      ],
+      "indicaciones": [
+        {
+          "nombre": "Sedación tras intubación",
+          "unidad": "mg/kg/h",
+          "inicio": {
+            "min": 0.1,
+            "max": 0.1
+          },
+          "habitual": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "objetivo": "RASS −2 a −3, o el que fije el médico responsable.",
+          "alarma": "Se acumula en ancianos, obesidad e insuficiencia renal o hepática.",
+          "nota": "La ficha técnica admite 0,03–0,2 mg/kg/h: en anciano o inestable, empezar por debajo de 0,1.",
+          "referencia": "Ficha técnica; SCCM PADIS 2018"
+        },
+        {
+          "nombre": "Status epiléptico refractario (intubado)",
+          "unidad": "mg/kg/h",
+          "inicio": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "habitual": {
+            "min": 0.1,
+            "max": 0.3
+          },
+          "objetivo": "Cese de las crisis.",
+          "alarma": "En UCI se usan dosis mayores: si persisten las crisis, consultar.",
+          "bolo": {
+            "texto": "0,2 mg/kg IV (ampolla de 15 mg/3 mL).",
+            "porKg": 0.2,
+            "unidad": "mg",
+            "conc": 5
+          },
+          "referencia": "Neurocritical Care Society 2012"
+        }
       ]
     },
     {
@@ -264,7 +369,45 @@
       "dosisPorAmp": 500,
       "volPorAmp": 10,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "vial"
+      "tipoEnvase": "vial",
+      "indicaciones": [
+        {
+          "nombre": "Analgesia (dosis subdisociativa)",
+          "unidad": "mg/kg/h",
+          "inicio": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "habitual": {
+            "min": 0.1,
+            "max": 0.5
+          },
+          "objetivo": "Control del dolor sin disociación.",
+          "bolo": {
+            "texto": "0,1–0,3 mg/kg IV en 10–15 min.",
+            "porKg": 0.1,
+            "porKgMax": 0.3,
+            "unidad": "mg",
+            "conc": 50
+          },
+          "referencia": "Consenso ASRA/AAPM/ASA 2018"
+        },
+        {
+          "nombre": "Sedación tras intubación con inestabilidad",
+          "unidad": "mg/kg/h",
+          "inicio": {
+            "min": 1,
+            "max": 1
+          },
+          "habitual": {
+            "min": 1,
+            "max": 2
+          },
+          "objetivo": "RASS −2 a −3, o el que fije el médico responsable.",
+          "alarma": "Hipertensión, taquicardia y secreciones.",
+          "referencia": "Ficha técnica"
+        }
+      ]
     },
     {
       "id": "dexmedetomidina",
@@ -315,7 +458,25 @@
       "dosisPorAmp": 200,
       "volPorAmp": 2,
       "unidadPorAmp": "µg",
-      "tipoEnvase": "vial"
+      "tipoEnvase": "vial",
+      "indicaciones": [
+        {
+          "nombre": "Sedación ligera / agitación",
+          "unidad": "µg/kg/h",
+          "inicio": {
+            "min": 0.7,
+            "max": 0.7
+          },
+          "habitual": {
+            "min": 0.2,
+            "max": 0.7
+          },
+          "objetivo": "RASS 0 a −2.",
+          "alarma": "Bradicardia e hipotensión. Máximo 1,4.",
+          "nota": "Sin bolo de carga.",
+          "referencia": "Ficha técnica (Dexdor)"
+        }
+      ]
     },
     {
       "id": "fentanilo",
@@ -381,7 +542,39 @@
       "dosisPorAmp": 150,
       "volPorAmp": 3,
       "unidadPorAmp": "µg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Analgesia en dolor agudo grave",
+          "unidad": "µg/kg/h",
+          "inicio": {
+            "min": 0.5,
+            "max": 1
+          },
+          "habitual": {
+            "min": 0.5,
+            "max": 2
+          },
+          "objetivo": "EVA ≤ 3 sin depresión respiratoria.",
+          "alarma": "Depresión respiratoria; rigidez torácica con bolos rápidos.",
+          "referencia": "Ficha técnica"
+        },
+        {
+          "nombre": "Sedoanalgesia tras intubación",
+          "unidad": "µg/kg/h",
+          "inicio": {
+            "min": 1,
+            "max": 2
+          },
+          "habitual": {
+            "min": 1,
+            "max": 4
+          },
+          "objetivo": "Analgesia adecuada y RASS objetivo.",
+          "alarma": "Se acumula en perfusiones prolongadas.",
+          "referencia": "SCCM PADIS 2018"
+        }
+      ]
     },
     {
       "id": "morfina",
@@ -439,7 +632,28 @@
       "dosisPorAmp": 10,
       "volPorAmp": 1,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Dolor agudo grave (tras titular con bolos)",
+          "unidad": "mg/h",
+          "inicio": {
+            "min": 1,
+            "max": 1
+          },
+          "habitual": {
+            "min": 1,
+            "max": 3
+          },
+          "objetivo": "EVA ≤ 3 sin depresión respiratoria.",
+          "alarma": "Reducir en insuficiencia renal y ancianos.",
+          "bolo": {
+            "texto": "2–3 mg IV cada 5 min hasta controlar el dolor."
+          },
+          "nota": "En SCA y edema agudo de pulmón no se recomienda de rutina.",
+          "referencia": "Ficha técnica; ESC 2023 Síndromes coronarios agudos"
+        }
+      ]
     },
     {
       "id": "rocuronio",
@@ -767,7 +981,61 @@
       "dosisPorAmp": 1,
       "volPorAmp": 1,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Anafilaxia refractaria a 2 dosis IM y fluidos",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 0.05,
+            "max": 0.1
+          },
+          "habitual": {
+            "min": 0.05,
+            "max": 0.2
+          },
+          "objetivo": "PAS > 90 mmHg y resolución del broncoespasmo.",
+          "titulacion": "Ajustar cada 2–5 min según respuesta.",
+          "alarma": "Monitorización continua: arritmias e isquemia.",
+          "bolo": {
+            "texto": "Antes de la perfusión: 0,5 mg INTRAMUSCULAR en el muslo (ampolla de 1 mg/mL), repetible a los 5 min.",
+            "fijo": 0.5,
+            "unidad": "mg",
+            "conc": 1
+          },
+          "referencia": "GALAXIA 2022; Resuscitation Council UK 2021"
+        },
+        {
+          "nombre": "Bradicardia sintomática sin respuesta a atropina",
+          "unidad": "µg/min",
+          "inicio": {
+            "min": 2,
+            "max": 2
+          },
+          "habitual": {
+            "min": 2,
+            "max": 10
+          },
+          "objetivo": "FC y PA suficientes, como puente a marcapasos.",
+          "titulacion": "Subir 1–2 µg/min cada 2–3 min.",
+          "referencia": "ERC 2025 Soporte vital avanzado"
+        },
+        {
+          "nombre": "Shock refractario a noradrenalina",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 0.03,
+            "max": 0.05
+          },
+          "habitual": {
+            "min": 0.03,
+            "max": 0.2
+          },
+          "objetivo": "PAM ≥ 65 mmHg.",
+          "alarma": "Puede elevar el lactato y causar taquiarritmias.",
+          "referencia": "Surviving Sepsis Campaign 2021"
+        }
+      ]
     },
     {
       "id": "noradrenalina",
@@ -821,7 +1089,72 @@
       "dosisPorAmp": 10,
       "volPorAmp": 10,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Shock séptico",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 0.05,
+            "max": 0.1
+          },
+          "habitual": {
+            "min": 0.05,
+            "max": 0.5
+          },
+          "objetivo": "PAM ≥ 65 mmHg.",
+          "titulacion": "Subir 0,02–0,05 µg/kg/min cada 5–10 min según PAM.",
+          "alarma": "Si necesita 0,25–0,5 µg/kg/min: valorar añadir vasopresina. Con disfunción cardiaca e hipoperfusión: añadir dobutamina o cambiar a adrenalina.",
+          "nota": "Puede iniciarse por vía periférica proximal de buen calibre mientras se consigue una central; vigilar extravasación.",
+          "referencia": "Surviving Sepsis Campaign 2021"
+        },
+        {
+          "nombre": "Shock cardiogénico",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 0.05,
+            "max": 0.1
+          },
+          "habitual": {
+            "min": 0.05,
+            "max": 0.5
+          },
+          "objetivo": "PAM ≥ 65 mmHg con signos de perfusión.",
+          "titulacion": "Subir 0,02–0,05 µg/kg/min cada 5–10 min según PAM.",
+          "alarma": "Si persiste el bajo gasto con PAM aceptable: asociar dobutamina.",
+          "referencia": "ESC 2021 Insuficiencia cardiaca; ESC 2023 Síndromes coronarios agudos"
+        },
+        {
+          "nombre": "Hipotensión tras recuperar circulación (post-PCR)",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 0.05,
+            "max": 0.1
+          },
+          "habitual": {
+            "min": 0.05,
+            "max": 0.5
+          },
+          "objetivo": "PAM ≥ 65 mmHg y diuresis > 0,5 mL/kg/h.",
+          "titulacion": "Subir 0,02–0,05 µg/kg/min cada 5–10 min según PAM.",
+          "referencia": "ERC/ESICM Cuidados posresucitación"
+        },
+        {
+          "nombre": "Shock hemorrágico con hipotensión grave pese a volumen",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 0.05,
+            "max": 0.05
+          },
+          "habitual": {
+            "min": 0.05,
+            "max": 0.5
+          },
+          "objetivo": "PAS 80–90 mmHg hasta controlar el sangrado; PAM ≥ 80 mmHg si TCE grave.",
+          "alarma": "No sustituye a los hemoderivados ni al control del sangrado.",
+          "referencia": "Guía europea de sangrado en trauma 2023"
+        }
+      ]
     },
     {
       "id": "dopamina",
@@ -867,7 +1200,40 @@
       "dosisPorAmp": 200,
       "volPorAmp": 5,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Bradicardia sin respuesta a atropina (alternativa)",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 5,
+            "max": 5
+          },
+          "habitual": {
+            "min": 5,
+            "max": 20
+          },
+          "objetivo": "FC y PA suficientes, como puente a marcapasos.",
+          "titulacion": "Subir 2–5 µg/kg/min cada 2–5 min.",
+          "nota": "La guía ERC 2025 propone isoprenalina o adrenalina.",
+          "referencia": "AHA 2020 Soporte vital avanzado"
+        },
+        {
+          "nombre": "Shock, solo si no hay noradrenalina",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 5,
+            "max": 5
+          },
+          "habitual": {
+            "min": 5,
+            "max": 20
+          },
+          "objetivo": "PAM ≥ 65 mmHg.",
+          "alarma": "Más taquiarritmias que la noradrenalina: no es de primera línea.",
+          "referencia": "Surviving Sepsis Campaign 2021"
+        }
+      ]
     },
     {
       "id": "dobutamina",
@@ -913,7 +1279,39 @@
       "dosisPorAmp": 250,
       "volPorAmp": 20,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Shock cardiogénico / bajo gasto",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 2.5,
+            "max": 5
+          },
+          "habitual": {
+            "min": 2.5,
+            "max": 10
+          },
+          "objetivo": "Mejoría de la perfusión (lactato, diuresis, conciencia).",
+          "titulacion": "Subir 2,5 µg/kg/min cada 10–15 min.",
+          "alarma": "Puede causar hipotensión y taquiarritmias: asociar noradrenalina si PAM < 65 mmHg.",
+          "referencia": "ESC 2021 Insuficiencia cardiaca"
+        },
+        {
+          "nombre": "Shock séptico con disfunción miocárdica",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 2.5,
+            "max": 2.5
+          },
+          "habitual": {
+            "min": 2.5,
+            "max": 10
+          },
+          "objetivo": "Mejoría de la perfusión con PAM ≥ 65 mmHg, asociada a noradrenalina.",
+          "referencia": "Surviving Sepsis Campaign 2021"
+        }
+      ]
     },
     {
       "id": "vasopresina",
@@ -959,7 +1357,24 @@
       "dosisPorAmp": 20,
       "volPorAmp": 1,
       "unidadPorAmp": "UI",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Shock séptico (añadida a noradrenalina)",
+          "unidad": "UI/min",
+          "inicio": {
+            "min": 0.03,
+            "max": 0.03
+          },
+          "habitual": {
+            "min": 0.03,
+            "max": 0.03
+          },
+          "objetivo": "PAM ≥ 65 mmHg.",
+          "nota": "Dosis fija; habitualmente no se titula.",
+          "referencia": "Surviving Sepsis Campaign 2021"
+        }
+      ]
     },
     {
       "id": "isoprenalina",
@@ -1006,7 +1421,41 @@
       "dosisPorAmp": 200,
       "volPorAmp": 1,
       "unidadPorAmp": "µg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Bradicardia / bloqueo AV (puente a marcapasos)",
+          "unidad": "µg/min",
+          "inicio": {
+            "min": 1,
+            "max": 5
+          },
+          "habitual": {
+            "min": 1,
+            "max": 10
+          },
+          "objetivo": "FC ≥ 50–60 lpm con buena perfusión.",
+          "titulacion": "Subir 1 µg/min cada 2–3 min.",
+          "nota": "ERC 2025 empieza a 5 µg/min: con 1 ampolla son 75 mL/h y la jeringa dura 40 min. Valorar más ampollas.",
+          "alarma": "Precaución en cardiopatía isquémica.",
+          "referencia": "ERC 2025 Soporte vital avanzado"
+        },
+        {
+          "nombre": "Torsade de pointes con bradicardia o pausas",
+          "unidad": "µg/min",
+          "inicio": {
+            "min": 2,
+            "max": 2
+          },
+          "habitual": {
+            "min": 2,
+            "max": 10
+          },
+          "objetivo": "FC en torno a 90–100 lpm hasta el marcapasos.",
+          "nota": "Primero sulfato de magnesio 2 g IV. Contraindicada en QT largo congénito.",
+          "referencia": "ESC 2022 Arritmias ventriculares"
+        }
+      ]
     },
     {
       "id": "levosimendan",
@@ -1061,7 +1510,24 @@
       "dosisPorAmp": 12.5,
       "volPorAmp": 5,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "vial"
+      "tipoEnvase": "vial",
+      "indicaciones": [
+        {
+          "nombre": "Bajo gasto / IC aguda",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 0.1,
+            "max": 0.1
+          },
+          "habitual": {
+            "min": 0.05,
+            "max": 0.2
+          },
+          "objetivo": "Mejoría de la perfusión.",
+          "nota": "Perfusión de 24 h. Sin bolo si PAS < 100 mmHg.",
+          "referencia": "ESC 2021 Insuficiencia cardiaca"
+        }
+      ]
     },
     {
       "id": "milrinona",
@@ -1115,7 +1581,24 @@
       "dosisPorAmp": 10,
       "volPorAmp": 10,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Bajo gasto / IC aguda",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 0.375,
+            "max": 0.375
+          },
+          "habitual": {
+            "min": 0.375,
+            "max": 0.75
+          },
+          "objetivo": "Mejoría de la perfusión.",
+          "nota": "Sin bolo si hipotensión. Reducir en insuficiencia renal.",
+          "referencia": "ESC 2021 Insuficiencia cardiaca; Ficha técnica"
+        }
+      ]
     },
     {
       "id": "nitroprusiato",
@@ -1162,7 +1645,25 @@
       "dosisPorAmp": 50,
       "volPorAmp": 5,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "vial"
+      "tipoEnvase": "vial",
+      "indicaciones": [
+        {
+          "nombre": "Emergencia hipertensiva",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 0.5,
+            "max": 0.5
+          },
+          "habitual": {
+            "min": 0.5,
+            "max": 3
+          },
+          "objetivo": "Según patología; en general, bajar la PAM no más de un 25 % en la primera hora.",
+          "titulacion": "Subir 0,5 µg/kg/min cada 5 min.",
+          "alarma": "Más de 2 µg/kg/min o uso prolongado: riesgo de toxicidad por cianuro.",
+          "referencia": "ESC/ESH 2018 Hipertensión arterial"
+        }
+      ]
     },
     {
       "id": "labetalol",
@@ -1221,7 +1722,81 @@
       "dosisPorAmp": 100,
       "volPorAmp": 20,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Emergencia hipertensiva (general)",
+          "unidad": "mg/min",
+          "inicio": {
+            "min": 1,
+            "max": 1
+          },
+          "habitual": {
+            "min": 0.5,
+            "max": 2
+          },
+          "objetivo": "Bajar la PAM no más de un 25 % en la primera hora.",
+          "alarma": "Evitar en asma, bradicardia, bloqueo AV e IC aguda.",
+          "referencia": "ESC/ESH 2018 Hipertensión arterial"
+        },
+        {
+          "nombre": "Ictus isquémico candidato a reperfusión",
+          "unidad": "mg/min",
+          "inicio": {
+            "min": 1,
+            "max": 2
+          },
+          "habitual": {
+            "min": 0.5,
+            "max": 2
+          },
+          "objetivo": "< 185/110 mmHg antes de la fibrinólisis; < 180/105 mmHg durante y 24 h después.",
+          "bolo": {
+            "texto": "10–20 mg IV en 1–2 min; puede repetirse una vez.",
+            "fijo": 10,
+            "fijoMax": 20,
+            "unidad": "mg",
+            "conc": 5
+          },
+          "nota": "La guía admite 2–8 mg/min; con esta dilución no es práctico.",
+          "referencia": "AHA/ASA 2019 Ictus isquémico agudo"
+        },
+        {
+          "nombre": "Hemorragia intracerebral",
+          "unidad": "mg/min",
+          "inicio": {
+            "min": 1,
+            "max": 1
+          },
+          "habitual": {
+            "min": 0.5,
+            "max": 2
+          },
+          "objetivo": "PAS en torno a 140 mmHg (130–150); no bajar de 130.",
+          "referencia": "AHA/ASA 2022 Hemorragia intracerebral"
+        },
+        {
+          "nombre": "Preeclampsia grave / eclampsia",
+          "unidad": "mg/min",
+          "inicio": {
+            "min": 1,
+            "max": 1
+          },
+          "habitual": {
+            "min": 1,
+            "max": 2
+          },
+          "objetivo": "PAS < 160 y PAD < 110 mmHg, sin bajar de 140/90.",
+          "bolo": {
+            "texto": "20 mg IV en 2 min; si no se controla, 40 mg y después 80 mg a intervalos de 10 min. Máximo acumulado 300 mg.",
+            "fijo": 20,
+            "unidad": "mg",
+            "conc": 5
+          },
+          "nota": "Sulfato de magnesio para prevenir convulsiones.",
+          "referencia": "ACOG 2020 (Practice Bulletin 222)"
+        }
+      ]
     },
     {
       "id": "nitroglicerina",
@@ -1266,7 +1841,41 @@
       "dosisPorAmp": 5,
       "volPorAmp": 5,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Edema agudo de pulmón con PAS > 110 mmHg",
+          "unidad": "µg/min",
+          "inicio": {
+            "min": 10,
+            "max": 20
+          },
+          "habitual": {
+            "min": 10,
+            "max": 200
+          },
+          "objetivo": "Mejoría de la disnea sin bajar la PAS más de un 25 %.",
+          "titulacion": "Subir 5–10 µg/min cada 3–5 min.",
+          "alarma": "Suspender si PAS < 90 mmHg.",
+          "referencia": "ESC 2021 Insuficiencia cardiaca"
+        },
+        {
+          "nombre": "SCA con dolor persistente, HTA o congestión",
+          "unidad": "µg/min",
+          "inicio": {
+            "min": 5,
+            "max": 10
+          },
+          "habitual": {
+            "min": 5,
+            "max": 200
+          },
+          "objetivo": "Alivio del dolor con PAS ≥ 90–100 mmHg.",
+          "titulacion": "Subir 5–10 µg/min cada 3–5 min.",
+          "alarma": "No usar en infarto de ventrículo derecho, PAS < 90 mmHg o inhibidores de la PDE5 en 24–48 h.",
+          "referencia": "ESC 2023 Síndromes coronarios agudos"
+        }
+      ]
     },
     {
       "id": "urapidilo",
@@ -1330,7 +1939,37 @@
       "dosisPorAmp": 50,
       "volPorAmp": 10,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Emergencia hipertensiva / EAP hipertensivo",
+          "unidad": "mg/h",
+          "inicio": {
+            "min": 9,
+            "max": 15
+          },
+          "habitual": {
+            "min": 9,
+            "max": 30
+          },
+          "objetivo": "Bajar la PAM no más de un 25 % en la primera hora.",
+          "referencia": "Ficha técnica; ESC/ESH 2018 Hipertensión arterial"
+        },
+        {
+          "nombre": "Ictus isquémico candidato a reperfusión",
+          "unidad": "mg/h",
+          "inicio": {
+            "min": 9,
+            "max": 9
+          },
+          "habitual": {
+            "min": 9,
+            "max": 30
+          },
+          "objetivo": "< 185/110 mmHg antes de la fibrinólisis; < 180/105 mmHg durante y 24 h después.",
+          "referencia": "Ficha técnica; objetivo según AHA/ASA 2019"
+        }
+      ]
     },
     {
       "id": "amiodarona",
@@ -1402,7 +2041,46 @@
       "dosisPorAmp": 150,
       "volPorAmp": 3,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Taquicardia con pulso",
+          "unidad": "mg/min",
+          "inicio": {
+            "min": 1,
+            "max": 1
+          },
+          "habitual": {
+            "min": 0.5,
+            "max": 1
+          },
+          "objetivo": "Control del ritmo o de la frecuencia.",
+          "titulacion": "1 mg/min durante 6 h y después 0,5 mg/min durante 18 h (900 mg en 24 h).",
+          "bolo": {
+            "texto": "Carga: 300 mg IV diluidos en SG5%, en 10–20 min si está inestable (20–60 min si estable).",
+            "fijo": 300,
+            "unidad": "mg",
+            "conc": 50
+          },
+          "referencia": "ERC 2025 Soporte vital avanzado"
+        },
+        {
+          "nombre": "Tras PCR por FV/TVSP",
+          "unidad": "mg/min",
+          "inicio": {
+            "min": 1,
+            "max": 1
+          },
+          "habitual": {
+            "min": 0.5,
+            "max": 1
+          },
+          "objetivo": "Prevenir la recurrencia.",
+          "titulacion": "1 mg/min durante 6 h y después 0,5 mg/min durante 18 h.",
+          "nota": "Durante la PCR: 300 mg tras el 3.er choque y 150 mg tras el 5.º. La perfusión posterior es práctica habitual, no recomendación expresa.",
+          "referencia": "ERC 2025 Soporte vital avanzado"
+        }
+      ]
     },
     {
       "id": "esmolol",
@@ -1456,7 +2134,41 @@
       "dosisPorAmp": 100,
       "volPorAmp": 10,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "vial"
+      "tipoEnvase": "vial",
+      "indicaciones": [
+        {
+          "nombre": "FA o flúter con respuesta rápida",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 50,
+            "max": 50
+          },
+          "habitual": {
+            "min": 50,
+            "max": 200
+          },
+          "objetivo": "FC < 110 lpm en reposo.",
+          "titulacion": "Subir 50 µg/kg/min cada 4–5 min.",
+          "alarma": "No usar en IC descompensada ni hipotensión.",
+          "nota": "A dosis altas, subir los viales con el selector.",
+          "referencia": "ESC 2024 Fibrilación auricular"
+        },
+        {
+          "nombre": "Disección aórtica aguda",
+          "unidad": "µg/kg/min",
+          "inicio": {
+            "min": 50,
+            "max": 50
+          },
+          "habitual": {
+            "min": 50,
+            "max": 200
+          },
+          "objetivo": "FC < 60 lpm y PAS 100–120 mmHg.",
+          "nota": "Primero betabloqueo; después vasodilatador si la PA sigue alta.",
+          "referencia": "ESC 2024 Enfermedad aórtica"
+        }
+      ]
     },
     {
       "id": "lidocaina",
@@ -1518,7 +2230,24 @@
       "volPorAmp": 10,
       "unidadPorAmp": "mg",
       "tipoEnvase": "amp",
-      "envaseTxt": "amp al 1 %"
+      "envaseTxt": "amp al 1 %",
+      "indicaciones": [
+        {
+          "nombre": "TV / FV recurrente (alternativa a amiodarona)",
+          "unidad": "mg/min",
+          "inicio": {
+            "min": 1,
+            "max": 2
+          },
+          "habitual": {
+            "min": 1,
+            "max": 4
+          },
+          "objetivo": "Prevenir la recurrencia.",
+          "alarma": "Toxicidad: confusión, parestesias, convulsiones. Reducir en ancianos, IC y hepatopatía.",
+          "referencia": "AHA 2020 Soporte vital avanzado"
+        }
+      ]
     },
     {
       "id": "diltiazem",
@@ -1580,7 +2309,24 @@
       "dosisPorAmp": 25,
       "volPorAmp": 0,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "vial"
+      "tipoEnvase": "vial",
+      "indicaciones": [
+        {
+          "nombre": "FA o flúter con respuesta rápida, FEVI conservada",
+          "unidad": "mg/h",
+          "inicio": {
+            "min": 5,
+            "max": 10
+          },
+          "habitual": {
+            "min": 5,
+            "max": 15
+          },
+          "objetivo": "FC < 110 lpm en reposo.",
+          "alarma": "No usar con FEVI reducida ni preexcitación (WPW).",
+          "referencia": "ESC 2024 Fibrilación auricular"
+        }
+      ]
     },
     {
       "id": "fenitoina",
@@ -1681,7 +2427,32 @@
       "dosisPorAmp": 400,
       "volPorAmp": 4,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "vial"
+      "tipoEnvase": "vial",
+      "indicaciones": [
+        {
+          "nombre": "Status epiléptico (2.ª línea)",
+          "unidad": "mg/kg/h",
+          "inicio": {
+            "min": 1,
+            "max": 1
+          },
+          "habitual": {
+            "min": 1,
+            "max": 2
+          },
+          "objetivo": "Cese de las crisis.",
+          "alarma": "Contraindicado en hepatopatía y enfermedad mitocondrial; evitar en embarazo.",
+          "bolo": {
+            "texto": "Carga: 40 mg/kg IV en 10 min, máximo 3.000 mg.",
+            "porKg": 40,
+            "unidad": "mg",
+            "conc": 100,
+            "max": 3000
+          },
+          "nota": "El apartado general de bolo usa 25 mg/kg (ficha técnica).",
+          "referencia": "American Epilepsy Society 2016; ESETT 2019"
+        }
+      ]
     },
     {
       "id": "heparina",
@@ -1734,7 +2505,58 @@
       "dosisPorAmp": 25000,
       "volPorAmp": 5,
       "unidadPorAmp": "UI",
-      "tipoEnvase": "vial"
+      "tipoEnvase": "vial",
+      "indicaciones": [
+        {
+          "nombre": "Embolia pulmonar / trombosis venosa profunda",
+          "unidad": "UI/kg/h",
+          "inicio": {
+            "min": 18,
+            "max": 18
+          },
+          "objetivo": "TTPa 1,5–2,5 veces el control.",
+          "bolo": {
+            "texto": "80 UI/kg IV (vial de 5.000 UI/mL).",
+            "porKg": 80,
+            "unidad": "UI",
+            "conc": 5000
+          },
+          "nota": "El apartado general de bolo de esta app limita a 5.000 UI; la guía no fija ese máximo.",
+          "referencia": "ESC 2019 Embolia pulmonar aguda"
+        },
+        {
+          "nombre": "SCACEST tratado con fibrinólisis",
+          "unidad": "UI/kg/h",
+          "inicio": {
+            "min": 12,
+            "max": 12
+          },
+          "tope": {
+            "valor": 1000,
+            "unidad": "UI/h"
+          },
+          "objetivo": "TTPa 50–70 s durante 24–48 h.",
+          "bolo": {
+            "texto": "60 UI/kg IV, máximo 4.000 UI (vial de 5.000 UI/mL).",
+            "porKg": 60,
+            "unidad": "UI",
+            "conc": 5000,
+            "max": 4000
+          },
+          "referencia": "ESC 2023 Síndromes coronarios agudos"
+        },
+        {
+          "nombre": "SCA en traslado para ICP primaria (solo bolo)",
+          "bolo": {
+            "texto": "70–100 UI/kg IV. Sin perfusión: la pauta posterior la decide hemodinámica.",
+            "porKg": 70,
+            "porKgMax": 100,
+            "unidad": "UI",
+            "conc": 5000
+          },
+          "referencia": "ESC 2023 Síndromes coronarios agudos"
+        }
+      ]
     },
     {
       "id": "tranexamico",
@@ -1835,7 +2657,54 @@
       "contraindicaciones": "Hipoglucemia, hipopotasemia <3,3 mEq/L",
       "incompatibilidades": null,
       "estado": "corregido",
-      "notaRevision": "AÑADIDO el modo por peso (0,05–0,1 UI/kg/h): el rango original de 1–6 UI/h NO cubría el protocolo de CAD (0,1 UI/kg/h = 7 UI/h en un adulto de 70 kg). Añadida advertencia sobre el potasio."
+      "notaRevision": "AÑADIDO el modo por peso (0,05–0,1 UI/kg/h): el rango original de 1–6 UI/h NO cubría el protocolo de CAD (0,1 UI/kg/h = 7 UI/h en un adulto de 70 kg). Añadida advertencia sobre el potasio.",
+      "indicaciones": [
+        {
+          "nombre": "Cetoacidosis diabética",
+          "unidad": "UI/kg/h",
+          "inicio": {
+            "min": 0.1,
+            "max": 0.1
+          },
+          "habitual": {
+            "min": 0.05,
+            "max": 0.1
+          },
+          "objetivo": "Glucemia en torno a 200 mg/dL hasta resolver la cetoacidosis.",
+          "alarma": "No iniciar si K < 3,5 mmol/L. Con glucemia < 250 mg/dL, añadir glucosado.",
+          "referencia": "Consenso ADA/EASD/JBDS 2024, crisis hiperglucémicas"
+        },
+        {
+          "nombre": "Estado hiperosmolar",
+          "unidad": "UI/kg/h",
+          "inicio": {
+            "min": 0.05,
+            "max": 0.05
+          },
+          "habitual": {
+            "min": 0.05,
+            "max": 0.05
+          },
+          "objetivo": "Bajar la glucemia no más de 90–120 mg/dL por hora.",
+          "nota": "Con cetosis importante, tratar como cetoacidosis.",
+          "referencia": "Consenso ADA/EASD/JBDS 2024, crisis hiperglucémicas"
+        },
+        {
+          "nombre": "Hiperglucemia en paciente crítico",
+          "unidad": "UI/h",
+          "inicio": {
+            "min": 1,
+            "max": 2
+          },
+          "habitual": {
+            "min": 1,
+            "max": 6
+          },
+          "objetivo": "Glucemia 140–180 mg/dL.",
+          "titulacion": "Ajustar según glucemia horaria.",
+          "referencia": "ADA Standards of Care; el inicio es práctica habitual"
+        }
+      ]
     },
     {
       "id": "furosemida",
@@ -1895,7 +2764,27 @@
       "dosisPorAmp": 20,
       "volPorAmp": 2,
       "unidadPorAmp": "mg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Insuficiencia cardiaca aguda congestiva",
+          "unidad": "mg/h",
+          "inicio": {
+            "min": 10,
+            "max": 10
+          },
+          "habitual": {
+            "min": 5,
+            "max": 20
+          },
+          "objetivo": "Diuresis > 100–150 mL/h en las primeras 6 h.",
+          "nota": "La guía prefiere bolos; la perfusión es una alternativa.",
+          "bolo": {
+            "texto": "20–40 mg IV si no tomaba diuréticos; si los tomaba, 1–2 veces su dosis oral diaria."
+          },
+          "referencia": "ESC 2021 Insuficiencia cardiaca"
+        }
+      ]
     },
     {
       "id": "omeprazol",
@@ -2058,7 +2947,21 @@
       "dosisPorAmp": 400,
       "volPorAmp": 1,
       "unidadPorAmp": "µg",
-      "tipoEnvase": "amp"
+      "tipoEnvase": "amp",
+      "indicaciones": [
+        {
+          "nombre": "Intoxicación por opioides (tras responder a bolos)",
+          "unidad": "µg/kg/h",
+          "habitual": {
+            "min": 2,
+            "max": 10
+          },
+          "objetivo": "FR ≥ 12 rpm sin despertar completo.",
+          "titulacion": "Inicio: 2/3 de la dosis que revirtió, por hora. Si revirtió con 0,4 mg: 0,27 mg/h.",
+          "alarma": "Con opioides de acción larga, vigilar renarcotización.",
+          "referencia": "Goldfrank's Toxicologic Emergencies (práctica habitual)"
+        }
+      ]
     },
     {
       "id": "somatostatina",
